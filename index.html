@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>olahraga plank</title>
+    <style>
+        :root {
+            --bg-color: #0d0d0d;
+            --card-bg: #141414;
+            --border-color: #262626;
+            --gold: #d4af37;
+            --text-main: #f5f5f5;
+            --text-muted: #888888;
+            --green: #12b347;
+            --red: #e74c3c;
+        }
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            padding-bottom: 40px;
+        }
+        .app-container {
+            max-width: 480px;
+            margin: 0 auto;
+            min-height: 100vh;
+            padding: 15px;
+            box-sizing: border-box;
+        }
+        header {
+            text-align: center;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 15px;
+        }
+        h1 { margin: 0; font-size: 22px; letter-spacing: 2px; color: var(--gold); }
+        .subtitle { font-size: 11px; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; margin-top: 5px; }
+        .status-badge {
+            display: inline-block; margin-top: 8px; padding: 4px 10px; border-radius: 12px;
+            font-size: 10px; font-weight: bold; cursor: pointer; border: 1px solid var(--border-color); background: #1a1a1a;
+        }
+        .status-red { color: var(--red); border-color: var(--red); }
+        .status-green { color: var(--green); border-color: var(--green); }
+        .status-loading { color: #f39c12; border-color: #f39c12; }
+
+        /* Panel Atas */
+        .elite-card {
+            background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 16px;
+            padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+        
+        .active-date-wrapper {
+            display: flex; justify-content: center; align-items: center; gap: 10px; margin-bottom: 15px;
+        }
+        .section-title {
+            text-align: center; font-size: 13px; font-weight: bold; text-transform: uppercase;
+            letter-spacing: 1px; color: var(--gold); margin: 0;
+        }
+        .date-picker-icon {
+            background: #1a1a1a; border: 1px solid var(--gold); color: var(--gold);
+            border-radius: 6px; padding: 4px; cursor: pointer; outline: none; font-family: inherit;
+        }
+
+        .sessions-row { display: flex; justify-content: space-between; gap: 6px; margin-bottom: 20px; }
+        .session-box { flex: 1; text-align: center; }
+        .session-label-top { font-size: 9px; color: var(--text-muted); margin-bottom: 5px; text-transform: uppercase; }
+        .session-checkbox { display: none; }
+        .session-custom-cb {
+            display: flex; align-items: center; justify-content: center; height: 45px; background: #1a1a1a;
+            border: 2px solid var(--gold); border-radius: 8px; color: var(--text-muted); font-size: 18px; cursor: pointer; transition: all 0.2s;
+            font-weight: bold;
+        }
+        .session-checkbox:checked + .session-custom-cb {
+            background: var(--gold); color: #000; box-shadow: 0 0 10px rgba(212, 175, 55, 0.4); font-size: 14px;
+        }
+        
+        .recording-session {
+            border-color: var(--gold) !important;
+            color: var(--gold) !important;
+            animation: pulse 1.5s infinite;
+            font-size: 16px !important;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 rgba(212, 175, 55, 0.4); }
+            50% { box-shadow: 0 0 15px rgba(212, 175, 55, 0.8); }
+            100% { box-shadow: 0 0 0 rgba(212, 175, 55, 0.4); }
+        }
+
+        .timer-control-group { display: flex; flex-direction: column; gap: 12px; }
+        .duration-select {
+            width: 100%; background: #1a1a1a; border: 1px dashed var(--gold); color: var(--gold);
+            padding: 10px; border-radius: 10px; font-size: 13px; text-align: center; font-weight: bold; letter-spacing: 1px; box-sizing: border-box;
+        }
+        .btn-gold {
+            background: linear-gradient(135deg, #d4af37, #aa8c2c); color: #000; border: none; padding: 14px;
+            border-radius: 10px; font-weight: bold; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; cursor: pointer;
+        }
+        .btn-gold:active { opacity: 0.8; }
+        .btn-secondary { background: #262626; color: var(--text-main); border: none; padding: 8px; border-radius: 8px; font-size: 11px; cursor: pointer; }
+        .timer-display { text-align: center; font-family: 'Courier New', Courier, monospace; font-size: 48px; font-weight: bold; color: var(--gold); margin-top: 10px; margin-bottom: 5px; }
+
+        /* Panel Bawah & Riwayat (LAYOUT BARU 2 KOLOM) */
+        .history-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding: 0 5px; }
+        .history-title { font-size: 14px; font-weight: bold; color: var(--gold); text-transform: uppercase; letter-spacing: 1px; }
+        .print-box { display: flex; gap: 5px; align-items: center; }
+        .action-btn { background: #1a1a1a; border: 1px solid var(--border-color); color: var(--text-main); padding: 6px 8px; border-radius: 6px; cursor: pointer; font-size: 12px; transition: 0.2s; font-weight: bold;}
+        .action-btn:hover { border-color: var(--gold); color: var(--gold); }
+        .print-box input[type="month"] { background: #1a1a1a; border: 1px solid var(--border-color); color: var(--text-main); padding: 5px; border-radius: 6px; font-size: 11px; }
+        .week-divider { margin: 20px 0 10px 0; font-size: 12px; color: #d4af37; text-transform: uppercase; letter-spacing: 2px; border-bottom: 1px solid #333; padding-bottom: 5px; }
+        
+        /* Grid 2 Kolom untuk Hari */
+        .days-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .day-history-card { 
+            background-color: var(--card-bg); 
+            border: 1px solid var(--border-color); 
+            border-radius: 12px; 
+            padding: 10px 12px; 
+            display: flex; 
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+            cursor: pointer; 
+        }
+        .day-history-card.active-card { border-color: var(--gold); box-shadow: 0 0 10px rgba(212,175,55,0.2); }
+        .day-info h4 { margin: 0; font-size: 12px; color: var(--text-main); line-height: 1.3;}
+        .day-info p { margin: 3px 0 0 0; font-size: 10px; color: var(--text-muted); }
+        
+        /* Indikator Bulat Sesi di Bawah Teks */
+        .history-sessions-container { display: flex; gap: 5px; align-items: center; }
+        .circle-indicator {
+            width: 12px; height: 12px; border-radius: 50%;
+            display: inline-block;
+        }
+        .circle-done { background-color: var(--green); box-shadow: 0 0 6px rgba(18, 179, 71, 0.5); }
+        .circle-missed { background-color: var(--red); box-shadow: 0 0 6px rgba(231, 76, 60, 0.3); }
+
+        /* Pengaturan Khusus Cetak PDF */
+        @media print {
+            body { background: #ffffff; color: #000000; padding: 0; }
+            .app-container { max-width: 100%; padding: 0; margin: 0; }
+            header .subtitle, header .status-badge, .elite-card, .print-box { display: none !important; }
+            header { border-bottom: 2px solid #000; padding: 0 0 10px 0; margin-bottom: 20px; }
+            h1 { color: #000; font-size: 24px; text-align: center; }
+            .history-title { color: #000; font-size: 18px; margin-top: 15px; text-align: center; }
+            .week-divider { color: #000; border-bottom: 2px solid #000; font-weight: bold; margin-top:15px; padding-bottom: 5px; }
+            
+            .days-grid { gap: 8px; margin-bottom: 10px; }
+            .day-history-card { 
+                background: #fff; border: 1px solid #ddd; box-shadow: none; 
+                break-inside: avoid; padding: 8px 10px; 
+            }
+            .day-info h4 { color: #000; }
+            .day-info p { color: #444; }
+            
+            /* Memaksa warna background bulat tetap tercetak di PDF */
+            .circle-indicator {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                box-shadow: none !important;
+                border: 1px solid #ccc;
+            }
+            .circle-done { background-color: #12b347 !important; border-color: #0e8a37 !important;}
+            .circle-missed { background-color: #e74c3c !important; border-color: #c0392b !important;}
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header>
+        <h1>OLAHRAGA</h1>
+        <div class="subtitle">lakukanlah olahra walaupun cuma plank</div>
+        <div id="sheetStatus" class="status-badge status-loading" onclick="configureSheet()">🔄 Memulai Sistem...</div>
+    </header>
+
+    <div class="elite-card">
+        <div class="active-date-wrapper">
+            <div class="section-title" id="activeDayTitle">Memuat Hari Ini...</div>
+            <input type="date" id="topDatePicker" class="date-picker-icon" onchange="changeTopDate()" title="Pilih Tanggal">
+        </div>
+        
+        <div class="sessions-row">
+            <div class="session-box"><div class="session-label-top">Sesi 1</div><input type="checkbox" id="s1" class="session-checkbox" onchange="toggleSession(1)"><label for="s1" id="lbl-s1" class="session-custom-cb">✓</label></div>
+            <div class="session-box"><div class="session-label-top">Sesi 2</div><input type="checkbox" id="s2" class="session-checkbox" onchange="toggleSession(2)"><label for="s2" id="lbl-s2" class="session-custom-cb">✓</label></div>
+            <div class="session-box"><div class="session-label-top">Sesi 3</div><input type="checkbox" id="s3" class="session-checkbox" onchange="toggleSession(3)"><label for="s3" id="lbl-s3" class="session-custom-cb">✓</label></div>
+            <div class="session-box"><div class="session-label-top">Sesi 4</div><input type="checkbox" id="s4" class="session-checkbox" onchange="toggleSession(4)"><label for="s4" id="lbl-s4" class="session-custom-cb">✓</label></div>
+            <div class="session-box"><div class="session-label-top">Sesi 5</div><input type="checkbox" id="s5" class="session-checkbox" onchange="toggleSession(5)"><label for="s5" id="lbl-s5" class="session-custom-cb">✓</label></div>
+        </div>
+
+        <div class="timer-control-group">
+            <div class="duration-select">🎯 TARGET STANDAR: 1 MENIT</div>
+            <button class="btn-gold" id="timerActionBtn" onclick="toggleTimer()">▶️ MULAI PLANK</button>
+            <div class="timer-display" id="display">00:00</div>
+            <button class="btn-secondary" onclick="resetTimer()">Reset Timer (Tanpa Simpan)</button>
+        </div>
+    </div>
+
+    <div class="history-header">
+        <div class="history-title" id="monthTitle">Riwayat Bulan Ini</div>
+        <div class="print-box">
+            <button class="action-btn" onclick="window.print()" title="Cetak ke PDF">🖨️ Cetak PDF</button>
+            <input type="month" id="monthPicker" onchange="changeMonth()">
+        </div>
+    </div>
+    <div id="historyListContainer"></div>
+</div>
+
+<script>
+    // MASUKKAN URL HASIL DEPLOYMENT BARU DI BAWAH INI
+    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbzsM83geMFYMhvJAb5Zvnmn8gfVZ5omsI0HuUxaih8jumjPY3WUeA58H4quyI3GKs2znA/exec"; 
+
+    let sheetUrl = DEFAULT_GAS_URL.trim() || localStorage.getItem('plankSheetUrl_Calendar') || '';
+    if (sheetUrl) localStorage.setItem('plankSheetUrl_Calendar', sheetUrl);
+
+    let programData = [];
+    let activeDateStr = '';
+    let savedData = JSON.parse(localStorage.getItem('plankData_Calendar')) || {};
+
+    const daysIndo = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+    const monthsIndo = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Ags", "Sep", "Okt", "Nov", "Des"];
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const now = new Date();
+        const monthStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+        document.getElementById('monthPicker').value = monthStr;
+        
+        loadMonthData(now.getFullYear(), now.getMonth() + 1);
+        let todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+        selectDay(todayStr);
+        
+        loadDataFromSheet();
+    });
+
+    function loadDataFromSheet() {
+        const badge = document.getElementById('sheetStatus');
+        if(!sheetUrl) {
+            badge.className = 'status-badge status-red';
+            badge.innerText = '🔴 URL Sheet Kosong';
+            return;
+        }
+        
+        badge.className = 'status-badge status-loading';
+        badge.innerText = '⏳ Sedang Sinkronisasi...';
+
+        const fetchUrl = sheetUrl + "?action=read&nocache=" + new Date().getTime();
+
+        fetch(fetchUrl)
+        .then(response => response.json())
+        .then(res => {
+            if(res.status === "success") {
+                res.data.forEach(item => {
+                    let key = `${item.dateStr}-s${item.session}`;
+                    if(item.status.includes("Selesai")) {
+                        let timeMatch = item.status.match(/\(([^)]+)\)/);
+                        savedData[key] = timeMatch ? timeMatch[1] : "01:00";
+                    } else if (item.status === "Dihapus") {
+                        delete savedData[key];
+                    }
+                });
+                localStorage.setItem('plankData_Calendar', JSON.stringify(savedData));
+                renderActiveDay();
+                renderHistoryList();
+                
+                badge.className = 'status-badge status-green';
+                badge.innerText = '🟢 Konek Sheet';
+            } else {
+                badge.className = 'status-badge status-red';
+                badge.innerText = '🔴 Error Kode GAS';
+            }
+        })
+        .catch(err => {
+            console.log(err);
+            badge.className = 'status-badge status-red';
+            badge.innerText = '🔴 Gagal Akses Data';
+        });
+    }
+
+    function syncToSheet(dateData, sessionNum, statusText) {
+        if(!sheetUrl) return;
+        
+        const params = new URLSearchParams({
+            action: 'save',
+            dateStr: dateData.dateStr,
+            displayDate: dateData.displayDate,
+            week: dateData.weekLabel,
+            session: sessionNum,
+            status: statusText,
+            nocache: new Date().getTime()
+        });
+
+        fetch(sheetUrl + "?" + params.toString())
+        .then(res => res.json())
+        .then(res => {
+            if(res.status !== "success") console.log("Gagal menyimpan ke Google Sheet: " + res.message);
+        }).catch(err => console.log("Koneksi gagal", err));
+    }
+
+    function configureSheet() {
+        const url = prompt("Masukkan URL Web App Google Apps Script Anda:", sheetUrl);
+        if(url !== null) {
+            sheetUrl = url.trim();
+            localStorage.setItem('plankSheetUrl_Calendar', sheetUrl);
+            loadDataFromSheet();
+        }
+    }
+
+    function getWeekInfo(year, month, d) {
+        let current = new Date(year, month - 1, d);
+        let day = current.getDay(); 
+        let diffToMonday = current.getDate() - day + (day === 0 ? -6 : 1);
+        let mondayOfThisWeek = new Date(current.getFullYear(), current.getMonth(), diffToMonday);
+        
+        if (mondayOfThisWeek.getTime() < new Date(year, month - 1, 1).getTime()) {
+            return { label: "Terusan Bulan Lalu" };
+        } else {
+            let firstMondayDate = 1;
+            while (new Date(year, month - 1, firstMondayDate).getDay() !== 1) { firstMondayDate++; }
+            let weekNum = Math.floor((mondayOfThisWeek.getDate() - firstMondayDate) / 7) + 1;
+            return { label: "Minggu " + weekNum };
+        }
+    }
+
+    function loadMonthData(year, month) {
+        programData = [];
+        let totalDays = new Date(year, month, 0).getDate();
+        document.getElementById('monthTitle').innerText = `Riwayat ${monthsIndo[month-1]} ${year}`;
+
+        for(let d = 1; d <= totalDays; d++) {
+            let dateObj = new Date(year, month - 1, d);
+            let dateStr = `${year}-${String(month).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+            let displayDate = `${daysIndo[dateObj.getDay()]}, ${d} ${monthsIndo[month-1]} ${year}`;
+            let wInfo = getWeekInfo(year, month, d);
+
+            programData.push({ dateStr, displayDate, weekLabel: wInfo.label, duration: "1 Menit", sessions: 5 });
+        }
+        renderHistoryList();
+    }
+
+    function changeMonth() {
+        let val = document.getElementById('monthPicker').value;
+        if(val) {
+            let [y, m] = val.split('-');
+            loadMonthData(parseInt(y), parseInt(m));
+        }
+    }
+
+    function changeTopDate() {
+        let val = document.getElementById('topDatePicker').value;
+        if(val) {
+            let [y, m, d] = val.split('-');
+            let selectedMonth = `${y}-${m}`;
+            let currentMonthVal = document.getElementById('monthPicker').value;
+            
+            if (selectedMonth !== currentMonthVal) {
+                document.getElementById('monthPicker').value = selectedMonth;
+                loadMonthData(parseInt(y), parseInt(m));
+            }
+            selectDay(val);
+        }
+    }
+
+    function renderActiveDay() {
+        if(!activeDateStr) return;
+        let target = programData.find(x => x.dateStr === activeDateStr);
+        if(target) {
+            document.getElementById('activeDayTitle').innerText = `${target.displayDate}`;
+            document.getElementById('topDatePicker').value = activeDateStr;
+        }
+
+        for(let s=1; s<=5; s++) {
+            let key = `${activeDateStr}-s${s}`;
+            let val = savedData[key];
+            let cb = document.getElementById(`s${s}`);
+            let lbl = document.getElementById(`lbl-s${s}`);
+            
+            lbl.classList.remove('recording-session');
+            if(val) {
+                cb.checked = true;
+                lbl.innerText = val; 
+            } else {
+                cb.checked = false;
+                lbl.innerText = "✓";
+            }
+        }
+    }
+
+    function renderHistoryList() {
+        const container = document.getElementById('historyListContainer');
+        container.innerHTML = '';
+        let currentWeekLabel = null;
+        let currentDaysGrid = null;
+
+        programData.forEach(d => {
+            if (d.weekLabel !== currentWeekLabel) {
+                currentWeekLabel = d.weekLabel;
+                
+                const divider = document.createElement('div');
+                divider.className = 'week-divider';
+                divider.innerText = currentWeekLabel;
+                container.appendChild(divider);
+                
+                currentDaysGrid = document.createElement('div');
+                currentDaysGrid.className = 'days-grid';
+                container.appendChild(currentDaysGrid);
+            }
+            
+            let circlesHTML = '<div class="history-sessions-container">';
+            for(let s=1; s<=d.sessions; s++) {
+                if(savedData[`${d.dateStr}-s${s}`]) {
+                    circlesHTML += `<span class="circle-indicator circle-done" title="Sesi ${s}: Selesai"></span>`;
+                } else {
+                    circlesHTML += `<span class="circle-indicator circle-missed" title="Sesi ${s}: Kosong"></span>`;
+                }
+            }
+            circlesHTML += '</div>';
+
+            const card = document.createElement('div');
+            card.className = `day-history-card ${d.dateStr === activeDateStr ? 'active-card' : ''}`;
+            card.onclick = () => { selectDay(d.dateStr); };
+            card.innerHTML = `
+                <div class="day-info">
+                    <h4>${d.displayDate}</h4>
+                    <p>🎯 Target: ${d.duration}</p>
+                </div>
+                ${circlesHTML}
+            `;
+            
+            currentDaysGrid.appendChild(card);
+        });
+    }
+
+    function selectDay(targetDateStr) {
+        activeDateStr = targetDateStr;
+        renderActiveDay();
+        renderHistoryList();
+        resetTimer();
+    }
+
+    function toggleSession(sessionNum) {
+        if(!activeDateStr) return;
+        const cb = document.getElementById(`s${sessionNum}`);
+        const key = `${activeDateStr}-s${sessionNum}`;
+        const targetData = programData.find(x => x.dateStr === activeDateStr);
+
+        if(cb.checked) {
+            // VALIDASI: Sesi tidak boleh melompat
+            for(let i = 1; i < sessionNum; i++) {
+                if(!savedData[`${activeDateStr}-s${i}`]) {
+                    alert(`Harap selesaikan Sesi ${i} terlebih dahulu! Anda tidak bisa melompati sesi.`);
+                    cb.checked = false; // Kembalikan centang
+                    return;
+                }
+            }
+            
+            let targetStr = "01:00";
+            savedData[key] = targetStr; 
+            syncToSheet(targetData, sessionNum, `Selesai (${targetStr})`);
+        } else {
+            // VALIDASI: Tidak boleh menghapus sesi jika sesi setelahnya masih terisi
+            for(let i = sessionNum + 1; i <= 5; i++) {
+                if(savedData[`${activeDateStr}-s${i}`]) {
+                    alert(`Harap hapus Sesi ${i} terlebih dahulu! Anda tidak bisa menghapus sesi di tengah secara acak.`);
+                    cb.checked = true; // Kembalikan centang
+                    return;
+                }
+            }
+
+            delete savedData[key];
+            syncToSheet(targetData, sessionNum, "Dihapus");
+        }
+        
+        localStorage.setItem('plankData_Calendar', JSON.stringify(savedData));
+        renderActiveDay();
+        renderHistoryList();
+    }
+
+    // --- TIMER LOGIC ---
+    let timerInterval; let elapsedSeconds = 0; let isRunning = false; let activeRecordingSession = null;
+    
+    function displayTime() {
+        let m = Math.floor(elapsedSeconds / 60); let s = elapsedSeconds % 60;
+        document.getElementById('display').innerText = (m < 10 ? "0"+m : m) + ":" + (s < 10 ? "0"+s : s);
+    }
+    
+    function toggleTimer() {
+        const btn = document.getElementById('timerActionBtn');
+        if(!isRunning) {
+            let targetSesi = null;
+            // Ini akan selalu mencari kotak kosong yang paling pertama secara berurutan
+            for(let i=1; i<=5; i++) {
+                if(!savedData[`${activeDateStr}-s${i}`]) { targetSesi = i; break; }
+            }
+            if(!targetSesi) { alert("Semua 5 sesi penuh! Hapus salah satu sesi untuk menimpa."); return; }
+
+            activeRecordingSession = targetSesi; elapsedSeconds = 0; displayTime(); isRunning = true; 
+            btn.innerText = `⏹️ BERHENTI & SIMPAN KE SESI ${targetSesi}`;
+            let targetLbl = document.getElementById(`lbl-s${targetSesi}`);
+            targetLbl.innerHTML = "⏳"; targetLbl.classList.add('recording-session');
+            timerInterval = setInterval(() => { elapsedSeconds++; displayTime(); }, 1000);
+        } else {
+            clearInterval(timerInterval); isRunning = false; btn.innerText = "▶️ MULAI PLANK"; 
+            
+            let m = Math.floor(elapsedSeconds / 60); let s = elapsedSeconds % 60;
+            let timeStr = (m < 10 ? "0"+m : m) + ":" + (s < 10 ? "0"+s : s);
+            
+            let targetData = programData.find(x => x.dateStr === activeDateStr);
+            let key = `${activeDateStr}-s${activeRecordingSession}`;
+            
+            savedData[key] = timeStr;
+            syncToSheet(targetData, activeRecordingSession, `Selesai (${timeStr})`);
+            activeRecordingSession = null;
+            
+            localStorage.setItem('plankData_Calendar', JSON.stringify(savedData));
+            renderActiveDay(); renderHistoryList();
+        }
+    }
+    
+    function resetTimer() {
+        clearInterval(timerInterval); isRunning = false; elapsedSeconds = 0; displayTime();
+        document.getElementById('timerActionBtn').innerText = "▶️ MULAI PLANK"; 
+        activeRecordingSession = null; renderActiveDay(); 
+    }
+</script>
+</body>
+</html>
