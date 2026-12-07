@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>olahraga plank</title>
+    <title>Olahraga Plank</title>
     <style>
         :root {
             --bg-color: #0d0d0d;
@@ -14,6 +14,7 @@
             --text-muted: #888888;
             --green: #12b347;
             --red: #e74c3c;
+            --amber: #f39c12;
         }
         body {
             font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
@@ -38,13 +39,199 @@
         }
         h1 { margin: 0; font-size: 22px; letter-spacing: 2px; color: var(--gold); }
         .subtitle { font-size: 11px; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; margin-top: 5px; }
+        .header-actions {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
         .status-badge {
-            display: inline-block; margin-top: 8px; padding: 4px 10px; border-radius: 12px;
+            display: inline-block; padding: 4px 10px; border-radius: 12px;
             font-size: 10px; font-weight: bold; cursor: pointer; border: 1px solid var(--border-color); background: #1a1a1a;
         }
         .status-red { color: var(--red); border-color: var(--red); }
         .status-green { color: var(--green); border-color: var(--green); }
-        .status-loading { color: #f39c12; border-color: #f39c12; }
+        .status-loading { color: var(--amber); border-color: var(--amber); }
+        .gs-open-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 11px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            border: 1px solid rgba(212, 175, 55, 0.55);
+            background: #1a1914;
+            color: var(--gold);
+            transition: all 0.15s ease;
+        }
+        .gs-open-btn:hover {
+            background: var(--gold);
+            color: #000;
+        }
+        .gs-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--green);
+            display: inline-block;
+        }
+
+        /* Modal Integrasi Google Sheets */
+        .gs-modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.78);
+            z-index: 999;
+            padding: 16px;
+            overflow-y: auto;
+            align-items: center;
+            justify-content: center;
+        }
+        .gs-modal-backdrop.is-open {
+            display: flex;
+        }
+        .gs-modal-card {
+            width: 100%;
+            max-width: 460px;
+            background: #141414;
+            border: 1px solid #2e2e2e;
+            border-radius: 16px;
+            padding: 18px;
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.7);
+            box-sizing: border-box;
+        }
+        .gs-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+        .gs-modal-title {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--gold);
+        }
+        .gs-close-btn {
+            background: #222222;
+            border: 1px solid #3a3a3a;
+            color: var(--text-main);
+            border-radius: 8px;
+            padding: 5px 10px;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .gs-close-btn:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+        .gs-desc {
+            margin: 0 0 14px 0;
+            font-size: 11.5px;
+            line-height: 1.45;
+            color: var(--text-muted);
+        }
+        .gs-field-label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 6px;
+        }
+        .gs-url-input {
+            width: 100%;
+            background: #0d0d0d;
+            border: 1px solid #333333;
+            color: var(--text-main);
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 12px;
+            box-sizing: border-box;
+            margin-bottom: 10px;
+            outline: none;
+        }
+        .gs-url-input:focus {
+            border-color: var(--gold);
+        }
+        .gs-btn-row {
+            display: grid;
+            grid-template-columns: 1.25fr 1fr;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .gs-save-btn {
+            background: linear-gradient(135deg, #d4af37, #aa8c2c);
+            color: #000;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .gs-sync-btn {
+            background: #1e1e1e;
+            color: var(--text-main);
+            border: 1px solid #3d3d3d;
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .gs-sync-btn:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+        .gs-code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+        .gs-copy-btn {
+            background: #222222;
+            border: 1px solid #444444;
+            color: var(--gold);
+            border-radius: 8px;
+            padding: 5px 10px;
+            font-size: 10.5px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .gs-copy-btn:hover {
+            background: var(--gold);
+            color: #000;
+        }
+        .gs-code-pre {
+            margin: 0;
+            background: #090b0f;
+            border: 1px solid #262b36;
+            border-radius: 10px;
+            padding: 11px;
+            font-size: 10.5px;
+            line-height: 1.45;
+            color: #dce6f7;
+            font-family: 'Courier New', Courier, monospace;
+            max-height: 210px;
+            overflow: auto;
+            white-space: pre;
+        }
+        .gs-feedback {
+            margin-top: 8px;
+            font-size: 11px;
+            color: #4ce07a;
+            min-height: 15px;
+            font-weight: 600;
+        }
 
         /* Panel Atas */
         .elite-card {
@@ -65,16 +252,47 @@
         }
 
         .sessions-row { display: flex; justify-content: space-between; gap: 6px; margin-bottom: 20px; }
-        .session-box { flex: 1; text-align: center; }
+        .session-box { flex: 1; text-align: center; position: relative; }
         .session-label-top { font-size: 9px; color: var(--text-muted); margin-bottom: 5px; text-transform: uppercase; }
         .session-checkbox { display: none; }
         .session-custom-cb {
             display: flex; align-items: center; justify-content: center; height: 45px; background: #1a1a1a;
             border: 2px solid var(--gold); border-radius: 8px; color: var(--text-muted); font-size: 18px; cursor: pointer; transition: all 0.2s;
-            font-weight: bold;
+            font-weight: bold; position: relative;
         }
         .session-checkbox:checked + .session-custom-cb {
             background: var(--gold); color: #000; box-shadow: 0 0 10px rgba(212, 175, 55, 0.4); font-size: 14px;
+        }
+        .session-checkbox:checked + .session-custom-cb.is-under-target {
+            background: #2b2009;
+            border-color: var(--amber);
+            color: #ffbe4d;
+            box-shadow: 0 0 10px rgba(243, 156, 18, 0.35);
+        }
+        .session-under-badge {
+            position: absolute;
+            top: -6px;
+            right: -4px;
+            background: var(--amber);
+            color: #000;
+            font-size: 8px;
+            font-weight: 800;
+            padding: 1px 4px;
+            border-radius: 6px;
+            line-height: 1.2;
+        }
+        .session-sub-note {
+            font-size: 8.5px;
+            color: var(--text-muted);
+            margin-top: 4px;
+            min-height: 12px;
+            font-weight: 600;
+        }
+        .session-sub-note.is-under {
+            color: #ffbe4d;
+        }
+        .session-sub-note.is-met {
+            color: #4ce07a;
         }
         
         .recording-session {
@@ -89,87 +307,576 @@
             100% { box-shadow: 0 0 0 rgba(212, 175, 55, 0.4); }
         }
 
-        .timer-control-group { display: flex; flex-direction: column; gap: 12px; }
+        .timer-control-group { display: flex; flex-direction: column; gap: 10px; }
         .duration-select {
             width: 100%; background: #1a1a1a; border: 1px dashed var(--gold); color: var(--gold);
-            padding: 10px; border-radius: 10px; font-size: 13px; text-align: center; font-weight: bold; letter-spacing: 1px; box-sizing: border-box;
+            padding: 10px; border-radius: 10px; font-size: 12px; text-align: center; font-weight: bold; letter-spacing: 1px; box-sizing: border-box;
         }
+
+        /* Kartu Peringatan & Ajakan Mengejar Target */
+        .reminder-card {
+            background: linear-gradient(145deg, rgba(243, 156, 18, 0.11), rgba(212, 175, 55, 0.05));
+            border: 1px solid rgba(243, 156, 18, 0.55);
+            border-radius: 12px;
+            padding: 11px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .reminder-card.is-complete {
+            background: linear-gradient(145deg, rgba(18, 179, 71, 0.12), rgba(18, 179, 71, 0.04));
+            border-color: rgba(18, 179, 71, 0.55);
+        }
+        .reminder-tag {
+            font-size: 10px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            color: var(--amber);
+        }
+        .reminder-card.is-complete .reminder-tag {
+            color: var(--green);
+        }
+        .reminder-quote {
+            margin: 0;
+            font-size: 12px;
+            line-height: 1.45;
+            color: var(--text-main);
+            font-weight: 500;
+        }
+
+        /* Kontrol Suara & Backsound Enerjik */
+        .audio-bar {
+            display: flex; justify-content: space-between; align-items: center; gap: 8px;
+            background: #1a1a1a; border: 1px solid var(--border-color); border-radius: 10px;
+            padding: 8px 12px; font-size: 11px; color: var(--text-muted);
+        }
+        .audio-toggle-btn {
+            background: none; border: none; color: var(--gold); font-weight: bold;
+            cursor: pointer; font-size: 12px; padding: 0; display: flex; align-items: center; gap: 5px;
+        }
+        .audio-test-btn {
+            background: #262626; border: 1px solid #444; color: var(--text-main);
+            border-radius: 6px; padding: 4px 8px; font-size: 10px; font-weight: bold; cursor: pointer;
+        }
+        .audio-volume { width: 70px; accent-color: var(--gold); cursor: pointer; }
+
         .btn-gold {
             background: linear-gradient(135deg, #d4af37, #aa8c2c); color: #000; border: none; padding: 14px;
             border-radius: 10px; font-weight: bold; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; cursor: pointer;
         }
         .btn-gold:active { opacity: 0.8; }
         .btn-secondary { background: #262626; color: var(--text-main); border: none; padding: 8px; border-radius: 8px; font-size: 11px; cursor: pointer; }
-        .timer-display { text-align: center; font-family: 'Courier New', Courier, monospace; font-size: 48px; font-weight: bold; color: var(--gold); margin-top: 10px; margin-bottom: 5px; }
+        
+        .timer-display { 
+            text-align: center; font-family: 'Courier New', Courier, monospace; 
+            font-size: 48px; font-weight: bold; color: var(--gold); margin-top: 5px; margin-bottom: 0; 
+            transition: color 0.3s;
+        }
+        .timer-reached { color: var(--green) !important; text-shadow: 0 0 15px rgba(18, 179, 71, 0.5); }
+        .target-status-text {
+            text-align: center; font-size: 11px; color: var(--text-muted); margin-bottom: 5px; min-height: 16px; font-weight: bold;
+        }
 
-        /* Panel Bawah & Riwayat (LAYOUT BARU 2 KOLOM) */
-        .history-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding: 0 5px; }
+        /* Panel Bawah & Riwayat Kalender */
+        .history-header { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 12px; padding: 0 5px; flex-wrap: wrap; }
         .history-title { font-size: 14px; font-weight: bold; color: var(--gold); text-transform: uppercase; letter-spacing: 1px; }
         .print-box { display: flex; gap: 5px; align-items: center; }
-        .action-btn { background: #1a1a1a; border: 1px solid var(--border-color); color: var(--text-main); padding: 6px 8px; border-radius: 6px; cursor: pointer; font-size: 12px; transition: 0.2s; font-weight: bold;}
+        .action-btn { background: #1a1a1a; border: 1px solid var(--border-color); color: var(--text-main); padding: 6px 8px; border-radius: 6px; cursor: pointer; font-size: 11px; transition: 0.2s; font-weight: bold;}
         .action-btn:hover { border-color: var(--gold); color: var(--gold); }
         .print-box input[type="month"] { background: #1a1a1a; border: 1px solid var(--border-color); color: var(--text-main); padding: 5px; border-radius: 6px; font-size: 11px; }
-        .week-divider { margin: 20px 0 10px 0; font-size: 12px; color: #d4af37; text-transform: uppercase; letter-spacing: 2px; border-bottom: 1px solid #333; padding-bottom: 5px; }
         
-        /* Grid 2 Kolom untuk Hari */
-        .days-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin-bottom: 15px;
-        }
+        .print-summary-bar, .print-cards-view, .print-footer-note { display: none; }
 
-        .day-history-card { 
-            background-color: var(--card-bg); 
-            border: 1px solid var(--border-color); 
-            border-radius: 12px; 
-            padding: 10px 12px; 
-            display: flex; 
-            flex-direction: column;
+        .calendar-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.45);
+        }
+        .calendar-top-row {
+            display: flex;
+            justify-content: space-between;
             align-items: flex-start;
             gap: 10px;
-            cursor: pointer; 
+            margin-bottom: 8px;
         }
-        .day-history-card.active-card { border-color: var(--gold); box-shadow: 0 0 10px rgba(212,175,55,0.2); }
-        .day-info h4 { margin: 0; font-size: 12px; color: var(--text-main); line-height: 1.3;}
-        .day-info p { margin: 3px 0 0 0; font-size: 10px; color: var(--text-muted); }
-        
-        /* Indikator Bulat Sesi di Bawah Teks */
-        .history-sessions-container { display: flex; gap: 5px; align-items: center; }
-        .circle-indicator {
-            width: 12px; height: 12px; border-radius: 50%;
+        .calendar-heading {
+            margin: 0;
+            font-size: 14px;
+            font-weight: bold;
+            color: var(--gold);
+            line-height: 1.3;
+        }
+        .calendar-stats {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+        .today-pill-btn {
+            background: #1d1a10;
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            border-radius: 20px;
+            padding: 5px 11px;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .today-pill-btn:hover {
+            background: var(--gold);
+            color: #000;
+        }
+
+        .calendar-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .legend-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
             display: inline-block;
         }
-        .circle-done { background-color: var(--green); box-shadow: 0 0 6px rgba(18, 179, 71, 0.5); }
-        .circle-missed { background-color: var(--red); box-shadow: 0 0 6px rgba(231, 76, 60, 0.3); }
+        .legend-box {
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            display: inline-block;
+            border: 1px solid var(--red);
+        }
 
-        /* Pengaturan Khusus Cetak PDF */
+        .calendar-weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+            text-align: center;
+            margin-bottom: 8px;
+        }
+        .weekday-label {
+            font-size: 10px;
+            font-weight: bold;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+        }
+
+        .calendar-days-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+        }
+        .cal-empty {
+            min-height: 46px;
+        }
+        .cal-day-cell {
+            min-height: 46px;
+            background: #191919;
+            border: 1px solid #262626;
+            border-radius: 8px;
+            padding: 4px 2px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            box-sizing: border-box;
+        }
+        .cal-day-cell:hover {
+            border-color: var(--gold);
+        }
+        .cal-day-cell.is-missed {
+            border-color: rgba(231, 76, 60, 0.75);
+            background: rgba(231, 76, 60, 0.06);
+        }
+        .cal-day-cell.is-partial {
+            border-color: rgba(243, 156, 18, 0.75);
+        }
+        .cal-day-cell.is-full {
+            border-color: rgba(18, 179, 71, 0.85);
+            background: rgba(18, 179, 71, 0.08);
+        }
+        .cal-day-cell.is-today {
+            border: 2px solid var(--gold);
+            box-shadow: 0 0 8px rgba(212, 175, 55, 0.25);
+        }
+        .cal-day-cell.is-selected {
+            background: #231e0f;
+            border-color: var(--gold);
+        }
+        .cal-day-num {
+            font-size: 12px;
+            font-weight: bold;
+            color: var(--text-main);
+            line-height: 1.1;
+        }
+        .cal-day-cell.is-missed .cal-day-num {
+            color: #ff6b5b;
+        }
+        .cal-day-cell.is-today .cal-day-num {
+            color: var(--gold);
+        }
+        .cal-day-tag {
+            font-size: 8px;
+            font-weight: bold;
+            line-height: 1;
+            margin-top: 1px;
+        }
+        .tag-today {
+            color: var(--gold);
+        }
+        .tag-missed {
+            color: #ff6b5b;
+        }
+        .cal-dots-row {
+            display: flex;
+            gap: 2px;
+            align-items: center;
+            justify-content: center;
+            margin-top: 2px;
+        }
+        .mini-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #3a3a3a;
+        }
+        .mini-dot.done {
+            background: var(--green);
+        }
+        .mini-dot.under {
+            background: var(--amber);
+        }
+
+        /* Detail Riwayat Berkolom & Berwarna */
+        .calendar-detail-box {
+            margin-top: 14px;
+            background: #181818;
+            border: 1px solid #2b2b2b;
+            border-radius: 12px;
+            padding: 12px;
+            font-size: 12px;
+        }
+        .detail-header-line {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #262626;
+        }
+        .detail-date-title {
+            font-weight: bold;
+            color: var(--text-main);
+            font-size: 12px;
+        }
+        .detail-target-badge {
+            font-size: 10px;
+            color: var(--gold);
+            font-weight: bold;
+            background: rgba(212, 175, 55, 0.12);
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            padding: 2px 7px;
+            border-radius: 999px;
+        }
+        .detail-columns-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            margin-top: 10px;
+        }
+        .detail-col-card {
+            border-radius: 8px;
+            padding: 7px 4px;
+            text-align: center;
+            border: 1px solid #2d2d2d;
+            background: #1f1f1f;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+        }
+        .detail-col-card.is-done {
+            background: rgba(18, 179, 71, 0.14);
+            border-color: rgba(18, 179, 71, 0.75);
+        }
+        .detail-col-card.is-under {
+            background: rgba(243, 156, 18, 0.15);
+            border-color: rgba(243, 156, 18, 0.8);
+        }
+        .detail-col-card.is-empty {
+            background: rgba(231, 76, 60, 0.08);
+            border-color: rgba(231, 76, 60, 0.45);
+        }
+        .detail-col-label {
+            font-size: 9px;
+            font-weight: bold;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+        .detail-col-card.is-done .detail-col-label {
+            color: #6ce892;
+        }
+        .detail-col-card.is-under .detail-col-label {
+            color: #ffbe4d;
+        }
+        .detail-col-card.is-empty .detail-col-label {
+            color: #ff8a7d;
+        }
+        .detail-col-val {
+            font-size: 10px;
+            font-weight: bold;
+            color: var(--text-main);
+            font-family: 'Courier New', Courier, monospace;
+        }
+        .detail-col-card.is-done .detail-col-val {
+            color: #2ee66b;
+        }
+        .detail-col-card.is-under .detail-col-val {
+            color: #ffbe4d;
+        }
+        .detail-col-sub {
+            font-size: 8.5px;
+            font-weight: 700;
+            color: #ffbe4d;
+            line-height: 1.1;
+        }
+        .detail-col-card.is-empty .detail-col-val {
+            color: #ff7364;
+            font-family: inherit;
+            font-size: 9px;
+        }
+
+        /* Pengaturan Khusus Cetak PDF (Full-Page A4 Editorial Premium) */
+        @page {
+            size: A4 portrait;
+            margin: 8mm 9mm;
+        }
         @media print {
-            body { background: #ffffff; color: #000000; padding: 0; }
-            .app-container { max-width: 100%; padding: 0; margin: 0; }
-            header .subtitle, header .status-badge, .elite-card, .print-box { display: none !important; }
-            header { border-bottom: 2px solid #000; padding: 0 0 10px 0; margin-bottom: 20px; }
-            h1 { color: #000; font-size: 24px; text-align: center; }
-            .history-title { color: #000; font-size: 18px; margin-top: 15px; text-align: center; }
-            .week-divider { color: #000; border-bottom: 2px solid #000; font-weight: bold; margin-top:15px; padding-bottom: 5px; }
-            
-            .days-grid { gap: 8px; margin-bottom: 10px; }
-            .day-history-card { 
-                background: #fff; border: 1px solid #ddd; box-shadow: none; 
-                break-inside: avoid; padding: 8px 10px; 
-            }
-            .day-info h4 { color: #000; }
-            .day-info p { color: #444; }
-            
-            /* Memaksa warna background bulat tetap tercetak di PDF */
-            .circle-indicator {
+            body {
+                background: #ffffff;
+                color: #111111;
+                padding: 0;
+                margin: 0;
+                font-size: 9.5px;
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
-                box-shadow: none !important;
-                border: 1px solid #ccc;
             }
-            .circle-done { background-color: #12b347 !important; border-color: #0e8a37 !important;}
-            .circle-missed { background-color: #e74c3c !important; border-color: #c0392b !important;}
+            .app-container {
+                max-width: 100%;
+                width: 100%;
+                padding: 0;
+                margin: 0;
+                min-height: calc(297mm - 16mm);
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+            }
+            header .subtitle, header .header-actions, .gs-modal-backdrop, .elite-card, .print-box, .calendar-card {
+                display: none !important;
+            }
+            
+            header {
+                border-top: 2.5px solid #111111;
+                border-bottom: 1.5px solid #111111;
+                padding: 7px 4px 6px 4px;
+                margin-bottom: 8px;
+                background: #fcfaf4 !important;
+            }
+            h1 {
+                font-family: Georgia, 'Times New Roman', serif;
+                color: #111111;
+                font-size: 20px;
+                letter-spacing: 3.5px;
+                font-weight: 700;
+            }
+            
+            .history-header {
+                margin-bottom: 6px;
+                justify-content: space-between;
+                padding: 0 2px;
+            }
+            .history-title {
+                font-family: Georgia, 'Times New Roman', serif;
+                color: #111111;
+                font-size: 12px;
+                letter-spacing: 1.5px;
+            }
+            
+            .print-summary-bar {
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                gap: 6px;
+                margin-bottom: 8px;
+            }
+            .print-kpi-box {
+                border: 1px solid #222222;
+                border-top: 2.5px solid #8f6d13;
+                background: #faf8f2 !important;
+                padding: 5px 8px;
+                border-radius: 4px;
+                text-align: center;
+            }
+            .print-kpi-label {
+                display: block;
+                font-size: 7.5px;
+                text-transform: uppercase;
+                letter-spacing: 0.6px;
+                color: #555555;
+                margin-bottom: 2px;
+            }
+            .print-kpi-val {
+                display: block;
+                font-size: 10.5px;
+                font-weight: 700;
+                color: #111111;
+                font-family: 'Courier New', Courier, monospace;
+            }
+
+            .print-cards-view {
+                display: block;
+                flex: 1;
+            }
+
+            .week-divider { 
+                color: #111111;
+                border-bottom: 1.5px solid #111111;
+                font-weight: 700; 
+                margin: 4px 0 6px 0;
+                padding-bottom: 3px;
+                font-size: 8.8px;
+                letter-spacing: 0.7px;
+                display: flex;
+                justify-content: space-between;
+                break-after: avoid;
+            }
+            
+            .days-grid { 
+                display: grid;
+                grid-template-columns: repeat(3, 1fr); 
+                gap: 6px; 
+                margin-bottom: 0; 
+            }
+            .day-history-card { 
+                background: #ffffff;
+                border: 1px solid #b8b8b8;
+                border-left: 3px solid #999999;
+                border-radius: 6px;
+                box-shadow: none;
+                break-inside: avoid;
+                padding: 7px 8px;
+                min-height: 60px;
+                box-sizing: border-box;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                gap: 5px;
+            }
+            .day-history-card.print-card-active {
+                border-color: #12b347;
+                border-left-color: #12b347;
+                background: #fbfffc !important;
+            }
+            .day-history-card.print-card-span {
+                grid-column: 1 / -1;
+            }
+            .day-top-meta {
+                width: 100%;
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+                gap: 6px;
+            }
+            .day-info h4 {
+                margin: 0;
+                color: #111111;
+                font-size: 9.2px;
+                font-weight: 700;
+                line-height: 1.25;
+            }
+            .day-info p {
+                margin: 2px 0 0 0;
+                color: #444444;
+                font-size: 8px;
+                font-weight: 600;
+            }
+            
+            .history-sessions-container {
+                display: flex;
+                gap: 3.5px;
+                align-items: center;
+                padding-top: 2px;
+            }
+            .circle-indicator {
+                width: 8.5px;
+                height: 8.5px;
+                border-radius: 50%;
+                display: inline-block;
+                box-shadow: none !important;
+                border: 0.6px solid #777777;
+            }
+            .circle-done { background-color: #12b347 !important; border-color: #0a7a2f !important; }
+            .circle-under { background-color: #f39c12 !important; border-color: #9a6005 !important; }
+            .circle-missed { background-color: #e74c3c !important; border-color: #a8281b !important; }
+
+            .print-actual-sessions {
+                width: 100%;
+                display: grid;
+                grid-template-columns: repeat(5, 1fr);
+                gap: 3.5px;
+                font-size: 7.8px;
+                line-height: 1.25;
+                font-family: 'Courier New', Courier, monospace;
+            }
+            .print-sess-chip {
+                text-align: center;
+                padding: 2.5px 1px;
+                border-radius: 3px;
+                border: 0.6px solid #cccccc;
+            }
+            .print-sess-chip.done {
+                background: #e3f7ea !important;
+                border-color: #12b347 !important;
+                color: #095f23 !important;
+                font-weight: 700;
+            }
+            .print-sess-chip.under {
+                background: #fff6df !important;
+                border-color: #f39c12 !important;
+                color: #8a5300 !important;
+                font-weight: 700;
+            }
+            .print-sess-chip.empty {
+                background: #f7f7f7 !important;
+                color: #777777 !important;
+            }
+
+            .print-footer-note {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-top: 8px;
+                padding-top: 5px;
+                border-top: 1px solid #222222;
+                font-size: 8px;
+                color: #444444;
+            }
         }
     </style>
 </head>
@@ -177,10 +884,42 @@
 
 <div class="app-container">
     <header>
-        <h1>OLAHRAGA</h1>
-        <div class="subtitle">lakukanlah olahra walaupun cuma plank</div>
-        <div id="sheetStatus" class="status-badge status-loading" onclick="configureSheet()">🔄 Memulai Sistem...</div>
+        <h1>OLAHRAGA PLANK</h1>
+        <div class="subtitle">konsisten setiap hari, naik 1 detik setiap hari</div>
+        <div class="header-actions">
+            <div id="sheetStatus" class="status-badge status-loading" onclick="openGsModal()">🔄 Memulai Sistem...</div>
+            <button type="button" class="gs-open-btn" onclick="openGsModal()">
+                <span class="gs-dot"></span> Google Sheets
+            </button>
+        </div>
     </header>
+
+    <div class="gs-modal-backdrop" id="gsModalBackdrop" onclick="handleBackdropClick(event)">
+        <div class="gs-modal-card" onclick="event.stopPropagation()">
+            <div class="gs-modal-header">
+                <h3 class="gs-modal-title">Integrasi Google Sheets (Auto-Sheet Per Bulan)</h3>
+                <button type="button" class="gs-close-btn" onclick="closeGsModal()">Tutup</button>
+            </div>
+            <p class="gs-desc">
+                Setiap sesi plank (Sesi 1–5) otomatis dikirim ke tab sheet sesuai bulannya (misal: <b>2026-12</b>, <b>2027-01</b>, dst). Anda juga bisa menyalin kode <b>Code.gs</b> di bawah kapan saja ada perubahan.
+            </p>
+
+            <label class="gs-field-label" for="gsUrlInput">URL Web App Google Apps Script</label>
+            <input type="text" id="gsUrlInput" class="gs-url-input" placeholder="https://script.google.com/macros/s/...../exec">
+
+            <div class="gs-btn-row">
+                <button type="button" class="gs-save-btn" onclick="saveGsUrlFromModal()">Simpan URL & Aktifkan</button>
+                <button type="button" class="gs-sync-btn" onclick="syncAllDataNow()">Sync Semua Data Sekarang</button>
+            </div>
+
+            <div class="gs-code-header">
+                <span class="gs-field-label" style="margin:0;">Kode Google Apps Script (Code.gs):</span>
+                <button type="button" class="gs-copy-btn" id="copyGsCodeBtn" onclick="copyGsCode()">Salin Kode GS</button>
+            </div>
+            <pre class="gs-code-pre" id="gsCodeBlock"></pre>
+            <div class="gs-feedback" id="gsFeedback"></div>
+        </div>
+    </div>
 
     <div class="elite-card">
         <div class="active-date-wrapper">
@@ -189,59 +928,784 @@
         </div>
         
         <div class="sessions-row">
-            <div class="session-box"><div class="session-label-top">Sesi 1</div><input type="checkbox" id="s1" class="session-checkbox" onchange="toggleSession(1)"><label for="s1" id="lbl-s1" class="session-custom-cb">✓</label></div>
-            <div class="session-box"><div class="session-label-top">Sesi 2</div><input type="checkbox" id="s2" class="session-checkbox" onchange="toggleSession(2)"><label for="s2" id="lbl-s2" class="session-custom-cb">✓</label></div>
-            <div class="session-box"><div class="session-label-top">Sesi 3</div><input type="checkbox" id="s3" class="session-checkbox" onchange="toggleSession(3)"><label for="s3" id="lbl-s3" class="session-custom-cb">✓</label></div>
-            <div class="session-box"><div class="session-label-top">Sesi 4</div><input type="checkbox" id="s4" class="session-checkbox" onchange="toggleSession(4)"><label for="s4" id="lbl-s4" class="session-custom-cb">✓</label></div>
-            <div class="session-box"><div class="session-label-top">Sesi 5</div><input type="checkbox" id="s5" class="session-checkbox" onchange="toggleSession(5)"><label for="s5" id="lbl-s5" class="session-custom-cb">✓</label></div>
+            <div class="session-box">
+                <div class="session-label-top">Sesi 1</div>
+                <input type="checkbox" id="s1" class="session-checkbox" onchange="toggleSession(1)">
+                <label for="s1" id="lbl-s1" class="session-custom-cb">✓</label>
+                <div id="sub-s1" class="session-sub-note"></div>
+            </div>
+            <div class="session-box">
+                <div class="session-label-top">Sesi 2</div>
+                <input type="checkbox" id="s2" class="session-checkbox" onchange="toggleSession(2)">
+                <label for="s2" id="lbl-s2" class="session-custom-cb">✓</label>
+                <div id="sub-s2" class="session-sub-note"></div>
+            </div>
+            <div class="session-box">
+                <div class="session-label-top">Sesi 3</div>
+                <input type="checkbox" id="s3" class="session-checkbox" onchange="toggleSession(3)">
+                <label for="s3" id="lbl-s3" class="session-custom-cb">✓</label>
+                <div id="sub-s3" class="session-sub-note"></div>
+            </div>
+            <div class="session-box">
+                <div class="session-label-top">Sesi 4</div>
+                <input type="checkbox" id="s4" class="session-checkbox" onchange="toggleSession(4)">
+                <label for="s4" id="lbl-s4" class="session-custom-cb">✓</label>
+                <div id="sub-s4" class="session-sub-note"></div>
+            </div>
+            <div class="session-box">
+                <div class="session-label-top">Sesi 5</div>
+                <input type="checkbox" id="s5" class="session-checkbox" onchange="toggleSession(5)">
+                <label for="s5" id="lbl-s5" class="session-custom-cb">✓</label>
+                <div id="sub-s5" class="session-sub-note"></div>
+            </div>
         </div>
 
         <div class="timer-control-group">
-            <div class="duration-select">🎯 TARGET STANDAR: 1 MENIT</div>
+            <div class="duration-select" id="targetBanner">🎯 TARGET HARIAN: 00:30 (30 DETIK)</div>
+
+            <div class="reminder-card" id="reminderCard">
+                <div class="reminder-tag" id="reminderTag">⚠️ PENGINGAT TARGET HARIAN</div>
+                <p class="reminder-quote" id="reminderQuote">Ayo pasang posisi sekarang dan kejar target harianmu!</p>
+            </div>
+            
+            <div class="audio-bar">
+                <button type="button" class="audio-toggle-btn" id="audioToggleBtn" onclick="toggleAudioSetting()">
+                    🎵 Backsound & Suara: AKTIF
+                </button>
+                <button type="button" class="audio-test-btn" onclick="testSound()">🎧 Tes</button>
+                <input type="range" id="audioVolume" class="audio-volume" min="0" max="1" step="0.05" value="0.85" oninput="updateVoiceVolume()">
+            </div>
+
             <button class="btn-gold" id="timerActionBtn" onclick="toggleTimer()">▶️ MULAI PLANK</button>
             <div class="timer-display" id="display">00:00</div>
+            <div class="target-status-text" id="targetStatusText"></div>
             <button class="btn-secondary" onclick="resetTimer()">Reset Timer (Tanpa Simpan)</button>
         </div>
     </div>
 
     <div class="history-header">
-        <div class="history-title" id="monthTitle">Riwayat Bulan Ini</div>
+        <div class="history-title" id="monthTitle">Kalender Riwayat</div>
         <div class="print-box">
             <button class="action-btn" onclick="window.print()" title="Cetak ke PDF">🖨️ Cetak PDF</button>
             <input type="month" id="monthPicker" onchange="changeMonth()">
         </div>
     </div>
+    <div class="print-summary-bar" id="printSummaryBar"></div>
     <div id="historyListContainer"></div>
+    <div class="print-footer-note" id="printFooterNote"></div>
 </div>
 
 <script>
-    // MASUKKAN URL HASIL DEPLOYMENT BARU DI BAWAH INI
-    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbzsM83geMFYMhvJAb5Zvnmn8gfVZ5omsI0HuUxaih8jumjPY3WUeA58H4quyI3GKs2znA/exec"; 
+    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbygUDv0qH9rLylDQb6hj3vT4jo7vkTIoepw2g-oh8LL-qAxQV-UDf7G08UdsDgAbDkr/exec"; 
 
-    let sheetUrl = DEFAULT_GAS_URL.trim() || localStorage.getItem('plankSheetUrl_Calendar') || '';
-    if (sheetUrl) localStorage.setItem('plankSheetUrl_Calendar', sheetUrl);
+    const GS_TEMPLATE_CODE = `function doGet(e) {
+  var action = (e && e.parameter && e.parameter.action) ? String(e.parameter.action) : "read";
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+
+  if (action === "save") {
+    var p = e.parameter || {};
+    var dateStr = String(p.dateStr || "").trim();
+    var monthTab = dateStr ? dateStr.slice(0, 7) : Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM");
+    var sheet = ss.getSheetByName(monthTab);
+    if (!sheet) {
+      sheet = ss.insertSheet(monthTab);
+      sheet.appendRow(["Timestamp", "Kode Tanggal", "Tanggal Tampil", "Hari Program", "Sesi", "Status / Durasi"]);
+    }
+    sheet.appendRow([
+      new Date(),
+      dateStr,
+      String(p.displayDate || ""),
+      String(p.week || ""),
+      Number(p.session || 0),
+      String(p.status || "")
+    ]);
+    return ContentService.createTextOutput(JSON.stringify({ status: "success" }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+
+  var allRows = [];
+  ss.getSheets().forEach(function(sh) {
+    var values = sh.getDataRange().getValues();
+    for (var i = 1; i < values.length; i++) {
+      var r = values[i];
+      if (!r[1]) continue;
+      allRows.push({
+        kodeTanggal: r[1],
+        tanggal: r[2],
+        sesi: r[4],
+        statusDurasi: r[5]
+      });
+    }
+  });
+
+  return ContentService.createTextOutput(JSON.stringify({ status: "success", data: allRows }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  try {
+    var raw = (e && e.postData && e.postData.contents) ? e.postData.contents : "{}";
+    var data = JSON.parse(raw);
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var records = Array.isArray(data.records) ? data.records : [data];
+
+    records.forEach(function(item) {
+      if (!item || !item.dateStr) return;
+      var monthTab = String(item.dateStr).slice(0, 7);
+      var sheet = ss.getSheetByName(monthTab);
+      if (!sheet) {
+        sheet = ss.insertSheet(monthTab);
+        sheet.appendRow(["Timestamp", "Kode Tanggal", "Tanggal Tampil", "Hari Program", "Sesi", "Status / Durasi"]);
+      }
+      sheet.appendRow([
+        new Date(),
+        String(item.dateStr),
+        String(item.displayDate || ""),
+        String(item.week || ""),
+        Number(item.session || 0),
+        String(item.status || "")
+      ]);
+    });
+
+    return ContentService.createTextOutput(JSON.stringify({ status: "success", count: records.length }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ status: "error", message: err.message }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}`;
+
+    function safeGetStorage(key, fallback = null) {
+        try { return localStorage.getItem(key); } catch (e) { return fallback; }
+    }
+    function safeSetStorage(key, val) {
+        try { localStorage.setItem(key, val); } catch (e) {}
+    }
+
+    let sheetUrl = safeGetStorage('plankSheetUrl_Calendar', '') || DEFAULT_GAS_URL.trim();
+    if (sheetUrl) safeSetStorage('plankSheetUrl_Calendar', sheetUrl);
 
     let programData = [];
     let activeDateStr = '';
-    let savedData = JSON.parse(localStorage.getItem('plankData_Calendar')) || {};
+    let viewedYear = 2026;
+    let viewedMonth = 12;
+    let savedData = {};
+    try {
+        savedData = JSON.parse(safeGetStorage('plankData_Calendar', '{}')) || {};
+    } catch (e) {
+        savedData = {};
+    }
 
     const daysIndo = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
     const monthsIndo = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Ags", "Sep", "Okt", "Nov", "Des"];
+    const monthsFullIndo = [
+        "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+        "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+    ];
 
-    document.addEventListener("DOMContentLoaded", () => {
+    const sessionChasePhrases = {
+        1: [
+            "Sesi 1 menanti! Jangan menunda—ambil posisi dan kejar target {target} sekarang.",
+            "Buka hari ini dengan Sesi 1! Kunci posisi lurus dan taklukkan target {target}.",
+            "Sesi 1 belum berjalan. Gerak sekarang dan buktikan target {target} bisa kamu capai!"
+        ],
+        2: [
+            "Sesi 1 sudah lewat, sekarang giliran Sesi 2! Ayo kejar target {target} tanpa kendur.",
+            "Lanjutkan momentum ke Sesi 2! Tahan posisi kuat sampai target {target} tercapai.",
+            "Sesi 2 siap dituntaskan. Pasang posisi dan kejar target {target} sekarang!"
+        ],
+        3: [
+            "Sudah masuk Sesi 3—pertengahan jalan! Segera tahan posisi dan kejar target {target}.",
+            "Jangan beri celah lelah di Sesi 3. Fokus napas dan tuntaskan target {target}!",
+            "Sesi 3 menunggu aksi nyatamu. Ayo mulai sekarang dan kejar target {target}!"
+        ],
+        4: [
+            "Hampir selesai! Sesi 4 di depan mata—kejar target {target} dengan penuh determinasi.",
+            "Satu langkah lagi jelang akhir: tuntasin Sesi 4 dan capai target {target} sekarang!",
+            "Sesi 4 sudah menanti. Tahan fokusmu dan kejar target {target} hari ini!"
+        ],
+        5: [
+            "Sesi 5, sesi pamungkas! Kejar target {target} terakhir dan tutup hari ini dengan sempurna.",
+            "Penentu garis finis ada di Sesi 5. Ayo mulai sekarang dan taklukkan target {target}!",
+            "Tinggal Sesi 5! Berikan tenaga terbaikmu untuk mengejar target {target}."
+        ]
+    };
+
+    function getTodayDateStr() {
         const now = new Date();
-        const monthStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
-        document.getElementById('monthPicker').value = monthStr;
-        
-        loadMonthData(now.getFullYear(), now.getMonth() + 1);
-        let todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
-        selectDay(todayStr);
-        
-        loadDataFromSheet();
-    });
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
 
-    function loadDataFromSheet() {
+    function getDaySeed(dateStr) {
+        if (!dateStr) return 0;
+        let sum = 0;
+        for (let i = 0; i < dateStr.length; i++) {
+            sum += dateStr.charCodeAt(i) * (i + 1);
+        }
+        return sum;
+    }
+
+    function getSessionTargetSec(dateStr) {
+        const item = programData.find(x => x.dateStr === dateStr);
+        if (item) return item.targetSeconds;
+        const match = String(dateStr || '').match(/-(\d{2})$/);
+        return match ? getDailyTargetInfo(parseInt(match[1], 10)).targetSeconds : 30;
+    }
+
+    function getSessionTargetStatus(dateStr, durStr) {
+        if (!durStr) return { state: 'empty', diffSec: 0, label: 'Kosong' };
+        const actualSec = parseDurationToSeconds(durStr);
+        const targetSec = getSessionTargetSec(dateStr);
+        if (actualSec < targetSec) {
+            const diffSec = targetSec - actualSec;
+            return { state: 'under', diffSec, label: `-${diffSec}d` };
+        }
+        return { state: 'met', diffSec: actualSec - targetSec, label: 'Pas' };
+    }
+
+    function getNextSessionNumber(dateStr) {
+        for (let s = 1; s <= 5; s++) {
+            if (!savedData[`${dateStr}-s${s}`]) return s;
+        }
+        return null;
+    }
+
+    function renderReminderBox() {
+        const card = document.getElementById('reminderCard');
+        const tagEl = document.getElementById('reminderTag');
+        const quoteEl = document.getElementById('reminderQuote');
+        if (!card || !tagEl || !quoteEl || !activeDateStr) return;
+
+        const nextSession = getNextSessionNumber(activeDateStr);
+        const targetItem = programData.find(x => x.dateStr === activeDateStr);
+        const targetLabel = targetItem ? targetItem.duration : "30 Detik";
+        const seed = getDaySeed(activeDateStr);
+
+        let underCount = 0;
+        for (let s = 1; s <= 5; s++) {
+            const dur = savedData[`${activeDateStr}-s${s}`];
+            if (dur && getSessionTargetStatus(activeDateStr, dur).state === 'under') {
+                underCount++;
+            }
+        }
+
+        if (!nextSession) {
+            card.classList.add('is-complete');
+            tagEl.innerText = "✅ TARGET HARI INI TERCAPAI (5/5 SESI)";
+            quoteEl.innerText = underCount > 0
+                ? `Hebat! Seluruh 5 sesi selesai (${underCount} sesi bertanda kurang dari target ${targetLabel}).`
+                : `Hebat! Seluruh 5 sesi dengan target ${targetLabel} sudah selesai hari ini.`;
+        } else {
+            card.classList.remove('is-complete');
+            const pool = sessionChasePhrases[nextSession] || sessionChasePhrases[1];
+            const chosen = pool[(seed + nextSession) % pool.length].replace(/\{target\}/g, targetLabel);
+            const underSuffix = underCount > 0 ? ` (${underCount} sesi di bawah target)` : '';
+            tagEl.innerText = `⚠️ KEJAR SESI ${nextSession} • TARGET ${targetLabel.toUpperCase()}${underSuffix}`;
+            quoteEl.innerText = chosen;
+        }
+    }
+
+    // --- GOOGLE SHEETS MODAL & CODE COPY HELPERS ---
+    function initGsModalContent() {
+        const codeBlock = document.getElementById('gsCodeBlock');
+        const urlInput = document.getElementById('gsUrlInput');
+        if (codeBlock) codeBlock.textContent = GS_TEMPLATE_CODE;
+        if (urlInput) urlInput.value = sheetUrl || '';
+    }
+
+    function openGsModal() {
+        initGsModalContent();
+        const fb = document.getElementById('gsFeedback');
+        if (fb) fb.textContent = '';
+        const backdrop = document.getElementById('gsModalBackdrop');
+        if (backdrop) backdrop.classList.add('is-open');
+    }
+
+    function closeGsModal() {
+        const backdrop = document.getElementById('gsModalBackdrop');
+        if (backdrop) backdrop.classList.remove('is-open');
+    }
+
+    function handleBackdropClick(e) {
+        if (e.target && e.target.id === 'gsModalBackdrop') {
+            closeGsModal();
+        }
+    }
+
+    function saveGsUrlFromModal() {
+        const urlInput = document.getElementById('gsUrlInput');
+        const fb = document.getElementById('gsFeedback');
+        if (!urlInput) return;
+        sheetUrl = urlInput.value.trim();
+        safeSetStorage('plankSheetUrl_Calendar', sheetUrl);
+        if (fb) {
+            fb.style.color = '#4ce07a';
+            fb.textContent = sheetUrl ? 'URL disimpan. Menyinkronkan data Sheet...' : 'URL dikosongkan.';
+        }
+        loadDataFromSheet(true);
+    }
+
+    function syncAllDataNow() {
+        const fb = document.getElementById('gsFeedback');
+        if (!sheetUrl) {
+            if (fb) {
+                fb.style.color = '#ff8a7d';
+                fb.textContent = 'Isi URL Web App Google Apps Script terlebih dahulu.';
+            }
+            return;
+        }
+
+        const keys = Object.keys(savedData);
+        if (keys.length === 0) {
+            loadDataFromSheet(false);
+            if (fb) {
+                fb.style.color = '#4ce07a';
+                fb.textContent = 'Tidak ada data lokal baru, mengambil data terbaru dari Sheet...';
+            }
+            return;
+        }
+
+        const records = [];
+        keys.forEach(k => {
+            const match = k.match(/^(\d{4}-\d{2}-\d{2})-s([1-5])$/);
+            if (!match) return;
+            const dStr = match[1];
+            const sNum = parseInt(match[2], 10);
+            const dur = savedData[k];
+            const info = programData.find(x => x.dateStr === dStr);
+            records.push({
+                dateStr: dStr,
+                displayDate: info ? info.displayDate : dStr,
+                week: info ? info.weekLabel : '',
+                session: sNum,
+                status: `Selesai (${dur})`
+            });
+        });
+
+        if (fb) {
+            fb.style.color = '#ffbe4d';
+            fb.textContent = `Mengirim ${records.length} sesi ke Google Sheet...`;
+        }
+
+        fetch(sheetUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ records })
+        })
+        .then(() => {
+            if (fb) {
+                fb.style.color = '#4ce07a';
+                fb.textContent = `Terkirim (${records.length} sesi). Memperbarui tampilan...`;
+            }
+            setTimeout(() => loadDataFromSheet(false), 900);
+        })
+        .catch(() => {
+            if (fb) {
+                fb.style.color = '#ff8a7d';
+                fb.textContent = 'Gagal mengirim sinkronisasi massal.';
+            }
+        });
+    }
+
+    function copyGsCode() {
+        const fb = document.getElementById('gsFeedback');
+        const btn = document.getElementById('copyGsCodeBtn');
+        const finishCopy = () => {
+            if (btn) {
+                const prev = btn.textContent;
+                btn.textContent = 'Tersalin!';
+                setTimeout(() => { btn.textContent = prev || 'Salin Kode GS'; }, 1600);
+            }
+            if (fb) {
+                fb.style.color = '#4ce07a';
+                fb.textContent = 'Kode Google Apps Script (Code.gs) berhasil disalin ke clipboard.';
+            }
+        };
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(GS_TEMPLATE_CODE).then(finishCopy).catch(fallbackCopy);
+        } else {
+            fallbackCopy();
+        }
+
+        function fallbackCopy() {
+            const ta = document.createElement('textarea');
+            ta.value = GS_TEMPLATE_CODE;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); finishCopy(); } catch (e) {}
+            document.body.removeChild(ta);
+        }
+    }
+
+    // --- ENERGETIC WORKOUT BACKSOUND + VOICE CUE ENGINE ---
+    let isAudioEnabled = safeGetStorage('plankAudioEnabled', 'true') !== 'false';
+    let voiceVolume = parseFloat(safeGetStorage('plankVoiceVolume', '0.85')) || 0.85;
+    let selectedIndoVoice = null;
+    let audioCtx = null;
+    let motivationIndex = 0;
+    let backsoundTimer = null;
+    let backsoundStep = 0;
+
+    const STEP_INTERVAL_MS = 220;
+    const bassNotes = [
+        110.00, 110.00, 146.83, 110.00, 164.81, 146.83, 130.81, 146.83,
+        110.00, 110.00, 146.83, 164.81, 196.00, 164.81, 146.83, 130.81
+    ];
+    const leadNotes = [
+        440.00, 0, 523.25, 659.25, 587.33, 0, 659.25, 783.99,
+        659.25, 587.33, 523.25, 659.25, 783.99, 0, 880.00, 783.99
+    ];
+
+    const startMotivations = [
+        "Mulai! Kencangkan perut dan jaga posisi tetap lurus.",
+        "Mulai! Fokus napas teratur, kamu pasti kuat.",
+        "Mulai! Tahan posisi terbaikmu dari sekarang."
+    ];
+
+    const runningMotivations = [
+        "Bagus, pertahankan napas teratur.",
+        "Tahan terus, inti tubuh mulai bekerja.",
+        "Jangan goyah, sedikit lagi makin kuat.",
+        "Fokus pada posisi, kamu bisa selesaikan ini.",
+        "Terus bertahan, konsistensi membawa hasil."
+    ];
+
+    const finishMotivations = [
+        "Selesai! Kerja bagus, sesi berhasil disimpan.",
+        "Mantap, latihan selesai! Istirahat sebentar lalu lanjut.",
+        "Selesai! Satu sesi lagi sudah kamu tuntaskan."
+    ];
+
+    function wakeAudioContext() {
+        try {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) audioCtx = new AudioContext();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        } catch (e) {}
+    }
+
+    function playSynthVoice(freq, type, durationSec, gainPeak, delaySec = 0, slideToFreq = null) {
+        if (!isAudioEnabled || voiceVolume <= 0 || !freq) return;
+        try {
+            wakeAudioContext();
+            if (!audioCtx) return;
+
+            const now = audioCtx.currentTime + delaySec;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            if (slideToFreq) {
+                osc.frequency.exponentialRampToValueAtTime(Math.max(24, slideToFreq), now + durationSec);
+            }
+
+            const vol = Math.min(0.55, gainPeak * voiceVolume);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(Math.max(0.001, vol), now + 0.012);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc.start(now);
+            osc.stop(now + durationSec + 0.02);
+        } catch (e) {}
+    }
+
+    function triggerEnergeticStep() {
+        if (!isAudioEnabled || voiceVolume <= 0) return;
+        wakeAudioContext();
+
+        const idx = backsoundStep % bassNotes.length;
+        const isBeat = backsoundStep % 2 === 0;
+        const isBarStart = backsoundStep % 8 === 0;
+
+        if (isBeat) {
+            playSynthVoice(isBarStart ? 130 : 115, 'sine', 0.13, isBarStart ? 0.34 : 0.25, 0, 44);
+        }
+
+        playSynthVoice(bassNotes[idx], 'triangle', 0.16, 0.20, 0.01);
+
+        const leadFreq = leadNotes[idx];
+        if (leadFreq > 0) {
+            playSynthVoice(leadFreq, 'sawtooth', 0.12, 0.09, 0.02);
+        }
+
+        backsoundStep++;
+    }
+
+    function startEnergeticBacksound() {
+        stopEnergeticBacksound();
+        if (!isAudioEnabled || voiceVolume <= 0) return;
+        wakeAudioContext();
+        backsoundStep = 0;
+        triggerEnergeticStep();
+        backsoundTimer = setInterval(() => {
+            if (!isRunning || !isAudioEnabled) {
+                stopEnergeticBacksound();
+                return;
+            }
+            triggerEnergeticStep();
+        }, STEP_INTERVAL_MS);
+    }
+
+    function stopEnergeticBacksound() {
+        if (backsoundTimer) {
+            clearInterval(backsoundTimer);
+            backsoundTimer = null;
+        }
+    }
+
+    function playStartCue() {
+        playSynthVoice(523.25, 'triangle', 0.13, 0.28, 0);
+        playSynthVoice(783.99, 'triangle', 0.18, 0.32, 0.11);
+    }
+
+    function playMotivationCue() {
+        playSynthVoice(659.25, 'sine', 0.11, 0.20, 0);
+    }
+
+    function playFinishCue() {
+        playSynthVoice(523.25, 'triangle', 0.15, 0.30, 0);
+        playSynthVoice(659.25, 'triangle', 0.15, 0.30, 0.14);
+        playSynthVoice(783.99, 'triangle', 0.16, 0.34, 0.28);
+        playSynthVoice(1046.50, 'triangle', 0.38, 0.38, 0.42);
+        try {
+            if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 350]);
+        } catch (e) {}
+    }
+
+    function loadIndonesianVoice() {
+        try {
+            if (!('speechSynthesis' in window)) return;
+            const voices = window.speechSynthesis.getVoices();
+            if (!voices || voices.length === 0) return;
+            selectedIndoVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('id')) || null;
+        } catch (e) {}
+    }
+
+    if ('speechSynthesis' in window) {
+        loadIndonesianVoice();
+        window.speechSynthesis.onvoiceschanged = loadIndonesianVoice;
+    }
+
+    function updateAudioUI() {
+        const btn = document.getElementById('audioToggleBtn');
+        const slider = document.getElementById('audioVolume');
+        if (slider) slider.value = voiceVolume;
+        if (!btn) return;
+        btn.innerText = isAudioEnabled ? "🎵 Backsound & Suara: AKTIF" : "🔇 Backsound & Suara: MATI";
+        btn.style.color = isAudioEnabled ? "var(--gold)" : "var(--text-muted)";
+    }
+
+    function toggleAudioSetting() {
+        isAudioEnabled = !isAudioEnabled;
+        safeSetStorage('plankAudioEnabled', String(isAudioEnabled));
+        updateAudioUI();
+        if (!isAudioEnabled) {
+            stopEnergeticBacksound();
+            stopVoice();
+        } else {
+            wakeAudioContext();
+            if (isRunning) {
+                startEnergeticBacksound();
+            } else {
+                playStartCue();
+            }
+        }
+    }
+
+    function updateVoiceVolume() {
+        const slider = document.getElementById('audioVolume');
+        if (!slider) return;
+        voiceVolume = parseFloat(slider.value);
+        safeSetStorage('plankVoiceVolume', String(voiceVolume));
+        if (voiceVolume <= 0) {
+            stopEnergeticBacksound();
+        } else if (isRunning && isAudioEnabled && !backsoundTimer) {
+            startEnergeticBacksound();
+        }
+    }
+
+    function stopVoice() {
+        try {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+        } catch (e) {}
+    }
+
+    function speakText(text, interrupt = false) {
+        if (!isAudioEnabled || voiceVolume <= 0) return;
+        try {
+            if (!('speechSynthesis' in window)) return;
+            if (!selectedIndoVoice) loadIndonesianVoice();
+
+            if (interrupt) {
+                window.speechSynthesis.cancel();
+            }
+
+            const utter = new SpeechSynthesisUtterance(String(text));
+            utter.lang = 'id-ID';
+            if (selectedIndoVoice) utter.voice = selectedIndoVoice;
+            utter.volume = Math.min(1, Math.max(0, voiceVolume));
+            utter.rate = 1.06;
+            utter.pitch = 1.02;
+
+            window.speechSynthesis.speak(utter);
+        } catch (e) {}
+    }
+
+    function testSound() {
+        const prevEnabled = isAudioEnabled;
+        isAudioEnabled = true;
+        wakeAudioContext();
+        let demoSteps = 0;
+        const previewInterval = setInterval(() => {
+            triggerEnergeticStep();
+            demoSteps++;
+            if (demoSteps >= 8) {
+                clearInterval(previewInterval);
+                if (!isRunning) stopEnergeticBacksound();
+                isAudioEnabled = prevEnabled;
+            }
+        }, STEP_INTERVAL_MS);
+        triggerEnergeticStep();
+        demoSteps = 1;
+        speakText("Gas pol! Backsound olahraga aktif.", true);
+    }
+
+    function triggerStartVoice(sessionNum, targetSec) {
+        playStartCue();
+        startEnergeticBacksound();
+        const msg = startMotivations[sessionNum % startMotivations.length];
+        setMotivationLabel(`🎵 ${msg} (Target ${targetSec} dtk)`);
+        speakText(msg, true);
+    }
+
+    function triggerRunningMotivation(sec, targetSec) {
+        if (sec <= 0) return;
+        if (sec === targetSec) {
+            playFinishCue();
+            const msg = "Target tercapai! Kerja bagus, kamu bisa lanjut atau simpan sekarang.";
+            setMotivationLabel(`✅ ${msg}`);
+            speakText(msg, false);
+            return;
+        }
+        if (sec % 10 === 0) {
+            playMotivationCue();
+            const msg = runningMotivations[motivationIndex % runningMotivations.length];
+            motivationIndex++;
+            setMotivationLabel(`🔥 ${msg}`);
+            speakText(msg, false);
+        }
+    }
+
+    function triggerFinishVoice(reachedTarget) {
+        stopEnergeticBacksound();
+        playFinishCue();
+        const msg = reachedTarget
+            ? "Target tercapai dan sesi disimpan. Mantap!"
+            : finishMotivations[motivationIndex % finishMotivations.length];
+        motivationIndex++;
+        setMotivationLabel(`🏁 ${msg}`);
+        speakText(msg, true);
+    }
+
+    function setMotivationLabel(text) {
+        const statusEl = document.getElementById('targetStatusText');
+        if (statusEl && isRunning) {
+            statusEl.style.color = 'var(--gold)';
+            statusEl.innerText = text;
+        }
+    }
+
+    function formatSecondsToMMSS(totalSec) {
+        let m = Math.floor(totalSec / 60);
+        let s = totalSec % 60;
+        return (m < 10 ? "0" + m : m) + ":" + (s < 10 ? "0" + s : s);
+    }
+
+    function parseDurationToSeconds(mmssStr) {
+        if (!mmssStr) return 0;
+        const parts = String(mmssStr).trim().split(':');
+        if (parts.length !== 2) return 0;
+        const m = parseInt(parts[0], 10) || 0;
+        const s = parseInt(parts[1], 10) || 0;
+        return (m * 60) + s;
+    }
+
+    function formatDurationLabel(totalSec) {
+        if (totalSec < 60) return `${totalSec} Detik`;
+        let m = Math.floor(totalSec / 60);
+        let s = totalSec % 60;
+        return s === 0 ? `${m} Menit` : `${m}m ${s}d`;
+    }
+
+    function initApp() {
         const badge = document.getElementById('sheetStatus');
+        try {
+            initGsModalContent();
+            updateAudioUI();
+            const now = new Date();
+            viewedYear = now.getFullYear();
+            viewedMonth = now.getMonth() + 1;
+            const monthStr = viewedYear + '-' + String(viewedMonth).padStart(2, '0');
+            document.getElementById('monthPicker').value = monthStr;
+
+            loadMonthData(viewedYear, viewedMonth);
+            selectDay(getTodayDateStr());
+
+            loadDataFromSheet();
+        } catch (err) {
+            if (badge) {
+                badge.className = 'status-badge status-red';
+                badge.innerText = '🔴 Error Init: ' + err.message;
+            }
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener("DOMContentLoaded", initApp);
+    } else {
+        initApp();
+    }
+
+    function normalizeDateKey(rawDate) {
+        if (!rawDate) return "";
+        const str = String(rawDate).trim();
+        const isoMatch = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+        if (isoMatch) {
+            return `${isoMatch[1]}-${String(isoMatch[2]).padStart(2, '0')}-${String(isoMatch[3]).padStart(2, '0')}`;
+        }
+        const dmyMatch = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+        if (dmyMatch) {
+            return `${dmyMatch[3]}-${String(dmyMatch[2]).padStart(2, '0')}-${String(dmyMatch[1]).padStart(2, '0')}`;
+        }
+        return str.slice(0, 10);
+    }
+
+    function pickField(obj, keys, fallback = "") {
+        for (const k of keys) {
+            if (obj && obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== "") {
+                return obj[k];
+            }
+        }
+        return fallback;
+    }
+
+    function loadDataFromSheet(replaceLocal = false) {
+        const badge = document.getElementById('sheetStatus');
+
         if(!sheetUrl) {
             badge.className = 'status-badge status-red';
             badge.innerText = '🔴 URL Sheet Kosong';
@@ -251,42 +1715,76 @@
         badge.className = 'status-badge status-loading';
         badge.innerText = '⏳ Sedang Sinkronisasi...';
 
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 8000);
         const fetchUrl = sheetUrl + "?action=read&nocache=" + new Date().getTime();
 
-        fetch(fetchUrl)
-        .then(response => response.json())
-        .then(res => {
-            if(res.status === "success") {
-                res.data.forEach(item => {
-                    let key = `${item.dateStr}-s${item.session}`;
-                    if(item.status.includes("Selesai")) {
-                        let timeMatch = item.status.match(/\(([^)]+)\)/);
-                        savedData[key] = timeMatch ? timeMatch[1] : "01:00";
-                    } else if (item.status === "Dihapus") {
-                        delete savedData[key];
+        fetch(fetchUrl, { signal: controller.signal })
+        .then(response => {
+            clearTimeout(timeoutId);
+            if (!response.ok) throw new Error("HTTP " + response.status);
+            return response.text();
+        })
+        .then(rawText => {
+            const res = JSON.parse(rawText);
+            const rows = Array.isArray(res) ? res : (Array.isArray(res.data) ? res.data : null);
+
+            if ((res.status === "success" || Array.isArray(res)) && rows) {
+                const nextSaved = replaceLocal ? {} : { ...savedData };
+                let parsedCount = 0;
+
+                rows.forEach(item => {
+                    if (!item) return;
+
+                    const rawDate = pickField(item, [
+                        "dateStr", "kodeTanggal", "Kode Tanggal", "tanggal", "Tanggal", "date", 1
+                    ], "");
+                    const dateStr = normalizeDateKey(rawDate);
+
+                    const rawSession = pickField(item, [
+                        "session", "sesi", "Sesi", "sessionNum", 4
+                    ], 0);
+                    const sessionNum = parseInt(String(rawSession).replace(/\D+/g, ''), 10);
+
+                    const statusVal = String(pickField(item, [
+                        "status", "statusDurasi", "Status / Durasi", "Status/Durasi", "durasi", 5
+                    ], "")).trim();
+
+                    if (!dateStr || !sessionNum) return;
+                    const key = `${dateStr}-s${sessionNum}`;
+                    const lowerStatus = statusVal.toLowerCase();
+
+                    if (lowerStatus.includes("selesai")) {
+                        const timeMatch = statusVal.match(/\(([^)]+)\)/);
+                        nextSaved[key] = timeMatch ? timeMatch[1] : "00:30";
+                        parsedCount++;
+                    } else if (lowerStatus.includes("hapus")) {
+                        delete nextSaved[key];
                     }
                 });
-                localStorage.setItem('plankData_Calendar', JSON.stringify(savedData));
+
+                savedData = nextSaved;
+                safeSetStorage('plankData_Calendar', JSON.stringify(savedData));
+
                 renderActiveDay();
                 renderHistoryList();
                 
                 badge.className = 'status-badge status-green';
-                badge.innerText = '🟢 Konek Sheet';
+                badge.innerText = `🟢 Konek Sheet (${rows.length} log · ${parsedCount} selesai)`;
             } else {
                 badge.className = 'status-badge status-red';
-                badge.innerText = '🔴 Error Kode GAS';
+                badge.innerText = '🔴 Format Respon GAS Beda';
             }
         })
         .catch(err => {
-            console.log(err);
+            clearTimeout(timeoutId);
             badge.className = 'status-badge status-red';
-            badge.innerText = '🔴 Gagal Akses Data';
+            badge.innerText = err.name === 'AbortError' ? '🔴 Timeout (Mode Lokal)' : '🔴 Gagal Akses Data';
         });
     }
 
     function syncToSheet(dateData, sessionNum, statusText) {
-        if(!sheetUrl) return;
-        
+        if(!sheetUrl || !dateData) return;
         const params = new URLSearchParams({
             action: 'save',
             dateStr: dateData.dateStr,
@@ -297,50 +1795,44 @@
             nocache: new Date().getTime()
         });
 
-        fetch(sheetUrl + "?" + params.toString())
-        .then(res => res.json())
-        .then(res => {
-            if(res.status !== "success") console.log("Gagal menyimpan ke Google Sheet: " + res.message);
-        }).catch(err => console.log("Koneksi gagal", err));
+        fetch(sheetUrl + "?" + params.toString()).catch(() => {});
     }
 
-    function configureSheet() {
-        const url = prompt("Masukkan URL Web App Google Apps Script Anda:", sheetUrl);
-        if(url !== null) {
-            sheetUrl = url.trim();
-            localStorage.setItem('plankSheetUrl_Calendar', sheetUrl);
-            loadDataFromSheet();
-        }
-    }
-
-    function getWeekInfo(year, month, d) {
-        let current = new Date(year, month - 1, d);
-        let day = current.getDay(); 
-        let diffToMonday = current.getDate() - day + (day === 0 ? -6 : 1);
-        let mondayOfThisWeek = new Date(current.getFullYear(), current.getMonth(), diffToMonday);
-        
-        if (mondayOfThisWeek.getTime() < new Date(year, month - 1, 1).getTime()) {
-            return { label: "Terusan Bulan Lalu" };
-        } else {
-            let firstMondayDate = 1;
-            while (new Date(year, month - 1, firstMondayDate).getDay() !== 1) { firstMondayDate++; }
-            let weekNum = Math.floor((mondayOfThisWeek.getDate() - firstMondayDate) / 7) + 1;
-            return { label: "Minggu " + weekNum };
-        }
+    // Target mulai 30 detik pada tanggal 1 setiap bulan, naik +1 detik setiap bertambah 1 hari
+    function getDailyTargetInfo(dayOfMonth) {
+        const safeDay = Math.max(1, parseInt(dayOfMonth, 10) || 1);
+        const targetSec = 30 + (safeDay - 1);
+        return {
+            label: `Hari ke-${safeDay}`,
+            targetSeconds: targetSec
+        };
     }
 
     function loadMonthData(year, month) {
+        viewedYear = year;
+        viewedMonth = month;
         programData = [];
         let totalDays = new Date(year, month, 0).getDate();
-        document.getElementById('monthTitle').innerText = `Riwayat ${monthsIndo[month-1]} ${year}`;
+        document.getElementById('monthTitle').innerText = `Kalender ${monthsIndo[month-1]} ${year}`;
 
         for(let d = 1; d <= totalDays; d++) {
             let dateObj = new Date(year, month - 1, d);
             let dateStr = `${year}-${String(month).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
             let displayDate = `${daysIndo[dateObj.getDay()]}, ${d} ${monthsIndo[month-1]} ${year}`;
-            let wInfo = getWeekInfo(year, month, d);
+            let fullDisplayDate = `${daysIndo[dateObj.getDay()]}, ${d} ${monthsFullIndo[month-1]} ${year}`;
+            let tInfo = getDailyTargetInfo(d);
 
-            programData.push({ dateStr, displayDate, weekLabel: wInfo.label, duration: "1 Menit", sessions: 5 });
+            programData.push({ 
+                dateStr,
+                dayNum: d,
+                dayOfWeek: dateObj.getDay(),
+                displayDate,
+                fullDisplayDate,
+                weekLabel: tInfo.label, 
+                targetSeconds: tInfo.targetSeconds,
+                duration: formatDurationLabel(tInfo.targetSeconds), 
+                sessions: 5 
+            });
         }
         renderHistoryList();
     }
@@ -353,10 +1845,19 @@
         }
     }
 
+    function jumpToToday() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = now.getMonth() + 1;
+        document.getElementById('monthPicker').value = `${y}-${String(m).padStart(2, '0')}`;
+        loadMonthData(y, m);
+        selectDay(getTodayDateStr());
+    }
+
     function changeTopDate() {
         let val = document.getElementById('topDatePicker').value;
         if(val) {
-            let [y, m, d] = val.split('-');
+            let [y, m] = val.split('-');
             let selectedMonth = `${y}-${m}`;
             let currentMonthVal = document.getElementById('monthPicker').value;
             
@@ -374,6 +1875,8 @@
         if(target) {
             document.getElementById('activeDayTitle').innerText = `${target.displayDate}`;
             document.getElementById('topDatePicker').value = activeDateStr;
+            document.getElementById('targetBanner').innerText = 
+                `🎯 TARGET HARIAN: ${formatSecondsToMMSS(target.targetSeconds)} (${target.duration.toUpperCase()})`;
         }
 
         for(let s=1; s<=5; s++) {
@@ -381,61 +1884,308 @@
             let val = savedData[key];
             let cb = document.getElementById(`s${s}`);
             let lbl = document.getElementById(`lbl-s${s}`);
+            let sub = document.getElementById(`sub-s${s}`);
             
             lbl.classList.remove('recording-session');
+            lbl.classList.remove('is-under-target');
+            if (sub) {
+                sub.className = 'session-sub-note';
+                sub.innerText = '';
+            }
+
             if(val) {
                 cb.checked = true;
-                lbl.innerText = val; 
+                const sStatus = getSessionTargetStatus(activeDateStr, val);
+                if (sStatus.state === 'under') {
+                    lbl.classList.add('is-under-target');
+                    lbl.innerHTML = `<span>${val}</span><span class="session-under-badge">!</span>`;
+                    if (sub) {
+                        sub.classList.add('is-under');
+                        sub.innerText = `Kurang ${sStatus.diffSec}d`;
+                    }
+                } else {
+                    lbl.innerText = val;
+                    if (sub) {
+                        sub.classList.add('is-met');
+                        sub.innerText = 'Target ✓';
+                    }
+                }
             } else {
                 cb.checked = false;
                 lbl.innerText = "✓";
             }
         }
+
+        renderReminderBox();
     }
 
     function renderHistoryList() {
         const container = document.getElementById('historyListContainer');
         container.innerHTML = '';
-        let currentWeekLabel = null;
-        let currentDaysGrid = null;
+
+        const todayStr = getTodayDateStr();
+        const totalPossibleSessions = programData.length * 5;
+        let totalCompletedSessions = 0;
+        let totalUnderTargetSessions = 0;
+        let totalElapsedAllSessions = 0;
+        let completedDaysCount = 0;
+        let missedDaysCount = 0;
 
         programData.forEach(d => {
-            if (d.weekLabel !== currentWeekLabel) {
-                currentWeekLabel = d.weekLabel;
-                
-                const divider = document.createElement('div');
-                divider.className = 'week-divider';
-                divider.innerText = currentWeekLabel;
-                container.appendChild(divider);
-                
-                currentDaysGrid = document.createElement('div');
-                currentDaysGrid.className = 'days-grid';
-                container.appendChild(currentDaysGrid);
-            }
-            
-            let circlesHTML = '<div class="history-sessions-container">';
-            for(let s=1; s<=d.sessions; s++) {
-                if(savedData[`${d.dateStr}-s${s}`]) {
-                    circlesHTML += `<span class="circle-indicator circle-done" title="Sesi ${s}: Selesai"></span>`;
-                } else {
-                    circlesHTML += `<span class="circle-indicator circle-missed" title="Sesi ${s}: Kosong"></span>`;
+            let doneInDay = 0;
+            for (let s = 1; s <= d.sessions; s++) {
+                const dur = savedData[`${d.dateStr}-s${s}`];
+                if (dur) {
+                    doneInDay++;
+                    totalCompletedSessions++;
+                    totalElapsedAllSessions += parseDurationToSeconds(dur);
+                    if (getSessionTargetStatus(d.dateStr, dur).state === 'under') {
+                        totalUnderTargetSessions++;
+                    }
                 }
             }
-            circlesHTML += '</div>';
-
-            const card = document.createElement('div');
-            card.className = `day-history-card ${d.dateStr === activeDateStr ? 'active-card' : ''}`;
-            card.onclick = () => { selectDay(d.dateStr); };
-            card.innerHTML = `
-                <div class="day-info">
-                    <h4>${d.displayDate}</h4>
-                    <p>🎯 Target: ${d.duration}</p>
-                </div>
-                ${circlesHTML}
-            `;
-            
-            currentDaysGrid.appendChild(card);
+            if (doneInDay > 0) {
+                completedDaysCount++;
+            } else if (d.dateStr < todayStr) {
+                missedDaysCount++;
+            }
         });
+
+        const card = document.createElement('div');
+        card.className = 'calendar-card';
+
+        const firstDayOffset = programData.length > 0 ? programData[0].dayOfWeek : 0;
+        const selectedItem = programData.find(x => x.dateStr === activeDateStr) || programData[0];
+
+        let cellsHTML = '';
+        for (let emptyIdx = 0; emptyIdx < firstDayOffset; emptyIdx++) {
+            cellsHTML += `<div class="cal-empty"></div>`;
+        }
+
+        programData.forEach(d => {
+            let doneCount = 0;
+            let underInDay = 0;
+            let dotsHTML = '<div class="cal-dots-row">';
+            for (let s = 1; s <= d.sessions; s++) {
+                const dur = savedData[`${d.dateStr}-s${s}`];
+                const isDone = Boolean(dur);
+                if (isDone) {
+                    doneCount++;
+                    const sStat = getSessionTargetStatus(d.dateStr, dur);
+                    if (sStat.state === 'under') {
+                        underInDay++;
+                        dotsHTML += `<span class="mini-dot under"></span>`;
+                    } else {
+                        dotsHTML += `<span class="mini-dot done"></span>`;
+                    }
+                } else {
+                    dotsHTML += `<span class="mini-dot"></span>`;
+                }
+            }
+            dotsHTML += '</div>';
+
+            const isToday = d.dateStr === todayStr;
+            const isSelected = d.dateStr === activeDateStr;
+            const isMissed = !isToday && d.dateStr < todayStr && doneCount === 0;
+            const isFull = doneCount === d.sessions;
+            const isPartial = doneCount > 0 && doneCount < d.sessions;
+
+            let classes = ['cal-day-cell'];
+            if (isMissed) classes.push('is-missed');
+            if (isPartial || (isFull && underInDay > 0)) classes.push('is-partial');
+            if (isFull && underInDay === 0) classes.push('is-full');
+            if (isToday) classes.push('is-today');
+            if (isSelected) classes.push('is-selected');
+
+            let tagHTML = '';
+            if (isToday) {
+                tagHTML = `<span class="cal-day-tag tag-today">Kini</span>`;
+            } else if (isMissed) {
+                tagHTML = `<span class="cal-day-tag tag-missed">Lewat</span>`;
+            } else if (underInDay > 0) {
+                tagHTML = `<span class="cal-day-tag" style="color:#ffbe4d">${underInDay}!</span>`;
+            }
+
+            cellsHTML += `
+                <div class="${classes.join(' ')}" onclick="selectDay('${d.dateStr}')" title="${d.fullDisplayDate} · ${doneCount}/5 sesi (${underInDay} di bawah target)">
+                    <span class="cal-day-num">${d.dayNum}</span>
+                    ${tagHTML}
+                    ${dotsHTML}
+                </div>
+            `;
+        });
+
+        let detailColsHTML = '';
+        let detailDoneCount = 0;
+        let detailUnderCount = 0;
+        if (selectedItem) {
+            for (let s = 1; s <= selectedItem.sessions; s++) {
+                const dur = savedData[`${selectedItem.dateStr}-s${s}`];
+                if (dur) {
+                    detailDoneCount++;
+                    const sStat = getSessionTargetStatus(selectedItem.dateStr, dur);
+                    if (sStat.state === 'under') {
+                        detailUnderCount++;
+                        detailColsHTML += `
+                            <div class="detail-col-card is-under">
+                                <span class="detail-col-label">Sesi ${s}</span>
+                                <span class="detail-col-val">! ${dur}</span>
+                                <span class="detail-col-sub">Kurang ${sStat.diffSec}d</span>
+                            </div>
+                        `;
+                    } else {
+                        detailColsHTML += `
+                            <div class="detail-col-card is-done">
+                                <span class="detail-col-label">Sesi ${s}</span>
+                                <span class="detail-col-val">✓ ${dur}</span>
+                            </div>
+                        `;
+                    }
+                } else {
+                    detailColsHTML += `
+                        <div class="detail-col-card is-empty">
+                            <span class="detail-col-label">Sesi ${s}</span>
+                            <span class="detail-col-val">Kosong</span>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        const todayLabelSuffix = selectedItem && selectedItem.dateStr === todayStr ? " (Hari Ini)" : "";
+        const underSummaryText = detailUnderCount > 0 ? ` • <span style="color:#ffbe4d">${detailUnderCount} kurang target</span>` : '';
+
+        card.innerHTML = `
+            <div class="calendar-top-row">
+                <h3 class="calendar-heading">📅 Kalender Plank — ${monthsFullIndo[viewedMonth - 1]} ${viewedYear}</h3>
+                <button type="button" class="today-pill-btn" onclick="jumpToToday()">📍 Hari Ini</button>
+            </div>
+            <div class="calendar-stats">
+                Aktif: <strong>${completedDaysCount} hr</strong> • Terlewat: <strong>${missedDaysCount} hr</strong> • Sesi: <strong>${totalCompletedSessions}/${totalPossibleSessions}</strong> • Kurang target: <strong>${totalUnderTargetSessions}</strong>
+            </div>
+            <div class="calendar-legend">
+                <span class="legend-item"><span class="legend-dot" style="background:var(--green)"></span> Capai Target</span>
+                <span class="legend-item"><span class="legend-dot" style="background:var(--amber)"></span> Kurang Target</span>
+                <span class="legend-item"><span class="legend-box"></span> Lewat Kosong</span>
+            </div>
+            <div class="calendar-weekdays">
+                <div class="weekday-label">MIN</div>
+                <div class="weekday-label">SEN</div>
+                <div class="weekday-label">SEL</div>
+                <div class="weekday-label">RAB</div>
+                <div class="weekday-label">KAM</div>
+                <div class="weekday-label">JUM</div>
+                <div class="weekday-label">SAB</div>
+            </div>
+            <div class="calendar-days-grid">
+                ${cellsHTML}
+            </div>
+            ${selectedItem ? `
+                <div class="calendar-detail-box">
+                    <div class="detail-header-line">
+                        <span class="detail-date-title">📌 ${selectedItem.fullDisplayDate}${todayLabelSuffix} • ${detailDoneCount}/5 sesi${underSummaryText}</span>
+                        <span class="detail-target-badge">🎯 Target: ${selectedItem.duration}</span>
+                    </div>
+                    <div class="detail-columns-grid">
+                        ${detailColsHTML}
+                    </div>
+                </div>
+            ` : ''}
+        `;
+
+        container.appendChild(card);
+
+        // Tampilan khusus cetak PDF A4: seluruh hari di bulan + tata letak penuh 1 kertas
+        const printView = document.createElement('div');
+        printView.className = 'print-cards-view';
+
+        if (programData.length > 0) {
+            const divider = document.createElement('div');
+            divider.className = 'week-divider';
+            divider.innerHTML = `<span>LOG HARIAN KOMPLIT — ${monthsFullIndo[viewedMonth - 1].toUpperCase()} ${viewedYear}</span><span>TARGET: 00:30 TGL 1 (+1 DTK / HARI)</span>`;
+            printView.appendChild(divider);
+        }
+
+        const printGrid = document.createElement('div');
+        printGrid.className = 'days-grid';
+
+        const remainderCols = programData.length % 3;
+        programData.forEach((d, idx) => {
+            let doneInDay = 0;
+            let underInDay = 0;
+            let circlesHTML = '<div class="history-sessions-container">';
+            let sessionsChipsHTML = '<div class="print-actual-sessions">';
+
+            for (let s = 1; s <= d.sessions; s++) {
+                const dur = savedData[`${d.dateStr}-s${s}`];
+                if (dur) {
+                    doneInDay++;
+                    const sStat = getSessionTargetStatus(d.dateStr, dur);
+                    if (sStat.state === 'under') {
+                        underInDay++;
+                        circlesHTML += `<span class="circle-indicator circle-under"></span>`;
+                        sessionsChipsHTML += `<span class="print-sess-chip under">S${s}·${dur} (-${sStat.diffSec}d)</span>`;
+                    } else {
+                        circlesHTML += `<span class="circle-indicator circle-done"></span>`;
+                        sessionsChipsHTML += `<span class="print-sess-chip done">S${s} · ${dur}</span>`;
+                    }
+                } else {
+                    circlesHTML += `<span class="circle-indicator circle-missed"></span>`;
+                    sessionsChipsHTML += `<span class="print-sess-chip empty">S${s} · --:--</span>`;
+                }
+            }
+
+            circlesHTML += '</div>';
+            sessionsChipsHTML += '</div>';
+
+            const isLastAndAlone = remainderCols === 1 && idx === programData.length - 1;
+            const pCard = document.createElement('div');
+            pCard.className = `day-history-card ${doneInDay > 0 ? 'print-card-active' : ''} ${isLastAndAlone ? 'print-card-span' : ''}`;
+            pCard.innerHTML = `
+                <div class="day-top-meta">
+                    <div class="day-info">
+                        <h4>${d.displayDate}</h4>
+                        <p>Target ${formatSecondsToMMSS(d.targetSeconds)} (${d.duration}) • ${doneInDay}/5 sesi${underInDay > 0 ? ` • ${underInDay} kurang` : ''}</p>
+                    </div>
+                    ${circlesHTML}
+                </div>
+                ${sessionsChipsHTML}
+            `;
+            printGrid.appendChild(pCard);
+        });
+
+        printView.appendChild(printGrid);
+        container.appendChild(printView);
+
+        let pct = totalPossibleSessions > 0 ? Math.round((totalCompletedSessions / totalPossibleSessions) * 100) : 0;
+        let avgSec = totalCompletedSessions > 0 ? Math.round(totalElapsedAllSessions / totalCompletedSessions) : 0;
+
+        document.getElementById('printSummaryBar').innerHTML = `
+            <div class="print-kpi-box">
+                <span class="print-kpi-label">Periode Bulan</span>
+                <span class="print-kpi-val">${programData.length} Hari</span>
+            </div>
+            <div class="print-kpi-box">
+                <span class="print-kpi-label">Sesi Tercapai</span>
+                <span class="print-kpi-val">${totalCompletedSessions} / ${totalPossibleSessions}</span>
+            </div>
+            <div class="print-kpi-box">
+                <span class="print-kpi-label">Konsistensi</span>
+                <span class="print-kpi-val">${pct}% (${completedDaysCount} hr)</span>
+            </div>
+            <div class="print-kpi-box">
+                <span class="print-kpi-label">Rata-Rata / Sesi</span>
+                <span class="print-kpi-val">${formatSecondsToMMSS(avgSec)}</span>
+            </div>
+        `;
+
+        const printedAt = new Date().toLocaleDateString('id-ID', {
+            day: '2-digit', month: 'short', year: 'numeric'
+        });
+        document.getElementById('printFooterNote').innerHTML = `
+            <span>OLAHRAGA PLANK • REKAP BULANAN ${monthsFullIndo[viewedMonth - 1].toUpperCase()} ${viewedYear}</span>
+            <span>Dicetak: ${printedAt}</span>
+        `;
     }
 
     function selectDay(targetDateStr) {
@@ -452,82 +2202,121 @@
         const targetData = programData.find(x => x.dateStr === activeDateStr);
 
         if(cb.checked) {
-            // VALIDASI: Sesi tidak boleh melompat
             for(let i = 1; i < sessionNum; i++) {
                 if(!savedData[`${activeDateStr}-s${i}`]) {
                     alert(`Harap selesaikan Sesi ${i} terlebih dahulu! Anda tidak bisa melompati sesi.`);
-                    cb.checked = false; // Kembalikan centang
+                    cb.checked = false;
                     return;
                 }
             }
-            
-            let targetStr = "01:00";
+            let targetStr = formatSecondsToMMSS(targetData ? targetData.targetSeconds : 30);
             savedData[key] = targetStr; 
             syncToSheet(targetData, sessionNum, `Selesai (${targetStr})`);
         } else {
-            // VALIDASI: Tidak boleh menghapus sesi jika sesi setelahnya masih terisi
             for(let i = sessionNum + 1; i <= 5; i++) {
                 if(savedData[`${activeDateStr}-s${i}`]) {
                     alert(`Harap hapus Sesi ${i} terlebih dahulu! Anda tidak bisa menghapus sesi di tengah secara acak.`);
-                    cb.checked = true; // Kembalikan centang
+                    cb.checked = true;
                     return;
                 }
             }
-
             delete savedData[key];
             syncToSheet(targetData, sessionNum, "Dihapus");
         }
         
-        localStorage.setItem('plankData_Calendar', JSON.stringify(savedData));
+        safeSetStorage('plankData_Calendar', JSON.stringify(savedData));
         renderActiveDay();
         renderHistoryList();
     }
 
-    // --- TIMER LOGIC ---
-    let timerInterval; let elapsedSeconds = 0; let isRunning = false; let activeRecordingSession = null;
+    let timerInterval; 
+    let elapsedSeconds = 0; 
+    let isRunning = false; 
+    let activeRecordingSession = null;
     
     function displayTime() {
-        let m = Math.floor(elapsedSeconds / 60); let s = elapsedSeconds % 60;
-        document.getElementById('display').innerText = (m < 10 ? "0"+m : m) + ":" + (s < 10 ? "0"+s : s);
+        const displayEl = document.getElementById('display');
+        const statusEl = document.getElementById('targetStatusText');
+        displayEl.innerText = formatSecondsToMMSS(elapsedSeconds);
+
+        let targetData = programData.find(x => x.dateStr === activeDateStr);
+        let targetSec = targetData ? targetData.targetSeconds : 30;
+
+        if (isRunning && elapsedSeconds >= targetSec) {
+            displayEl.classList.add('timer-reached');
+            if (!statusEl.innerText) {
+                statusEl.style.color = 'var(--green)';
+                statusEl.innerText = '✅ TARGET TERCAPAI! LANJUTKAN ATAU SIMPAN';
+            }
+        } else {
+            displayEl.classList.remove('timer-reached');
+            if (!isRunning) {
+                statusEl.innerText = '';
+            }
+        }
     }
     
     function toggleTimer() {
         const btn = document.getElementById('timerActionBtn');
+        let targetData = programData.find(x => x.dateStr === activeDateStr);
+        let targetSec = targetData ? targetData.targetSeconds : 30;
+
         if(!isRunning) {
             let targetSesi = null;
-            // Ini akan selalu mencari kotak kosong yang paling pertama secara berurutan
             for(let i=1; i<=5; i++) {
                 if(!savedData[`${activeDateStr}-s${i}`]) { targetSesi = i; break; }
             }
             if(!targetSesi) { alert("Semua 5 sesi penuh! Hapus salah satu sesi untuk menimpa."); return; }
 
-            activeRecordingSession = targetSesi; elapsedSeconds = 0; displayTime(); isRunning = true; 
+            wakeAudioContext();
+            activeRecordingSession = targetSesi; 
+            elapsedSeconds = 0; 
+            motivationIndex = 0;
+            isRunning = true; 
+            displayTime();
+            triggerStartVoice(targetSesi, targetSec);
+
             btn.innerText = `⏹️ BERHENTI & SIMPAN KE SESI ${targetSesi}`;
             let targetLbl = document.getElementById(`lbl-s${targetSesi}`);
-            targetLbl.innerHTML = "⏳"; targetLbl.classList.add('recording-session');
-            timerInterval = setInterval(() => { elapsedSeconds++; displayTime(); }, 1000);
+            targetLbl.innerHTML = "⏳"; 
+            targetLbl.classList.add('recording-session');
+
+            timerInterval = setInterval(() => { 
+                elapsedSeconds++; 
+                displayTime();
+                triggerRunningMotivation(elapsedSeconds, targetSec);
+            }, 1000);
         } else {
-            clearInterval(timerInterval); isRunning = false; btn.innerText = "▶️ MULAI PLANK"; 
+            clearInterval(timerInterval); 
+            isRunning = false; 
+            const reachedTarget = elapsedSeconds >= targetSec;
+            triggerFinishVoice(reachedTarget);
+            btn.innerText = "▶️ MULAI PLANK"; 
             
-            let m = Math.floor(elapsedSeconds / 60); let s = elapsedSeconds % 60;
-            let timeStr = (m < 10 ? "0"+m : m) + ":" + (s < 10 ? "0"+s : s);
-            
-            let targetData = programData.find(x => x.dateStr === activeDateStr);
+            let timeStr = formatSecondsToMMSS(elapsedSeconds);
             let key = `${activeDateStr}-s${activeRecordingSession}`;
             
             savedData[key] = timeStr;
             syncToSheet(targetData, activeRecordingSession, `Selesai (${timeStr})`);
             activeRecordingSession = null;
             
-            localStorage.setItem('plankData_Calendar', JSON.stringify(savedData));
-            renderActiveDay(); renderHistoryList();
+            safeSetStorage('plankData_Calendar', JSON.stringify(savedData));
+            renderActiveDay(); 
+            renderHistoryList();
+            displayTime();
         }
     }
     
     function resetTimer() {
-        clearInterval(timerInterval); isRunning = false; elapsedSeconds = 0; displayTime();
+        clearInterval(timerInterval); 
+        isRunning = false; 
+        stopEnergeticBacksound();
+        stopVoice();
+        elapsedSeconds = 0; 
+        displayTime();
         document.getElementById('timerActionBtn').innerText = "▶️ MULAI PLANK"; 
-        activeRecordingSession = null; renderActiveDay(); 
+        activeRecordingSession = null; 
+        renderActiveDay(); 
     }
 </script>
 </body>
