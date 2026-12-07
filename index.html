@@ -996,7 +996,7 @@
 </div>
 
 <script>
-    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbygUDv0qH9rLylDQb6hj3vT4jo7vkTIoepw2g-oh8LL-qAxQV-UDf7G08UdsDgAbDkr/exec"; 
+    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbz00Pqs6A2Nv3oaHhRg9Nu7-mnxmsGf_Gf83Bw-tvUhvtqFjmwQPhW41xYSdk9mbSiM/exec";
 
     const GS_TEMPLATE_CODE = `function doGet(e) {
   var action = (e && e.parameter && e.parameter.action) ? String(e.parameter.action) : "read";
@@ -1075,26 +1075,12 @@ function doPost(e) {
   }
 }`;
 
-    function safeGetStorage(key, fallback = null) {
-        try { return localStorage.getItem(key); } catch (e) { return fallback; }
-    }
-    function safeSetStorage(key, val) {
-        try { localStorage.setItem(key, val); } catch (e) {}
-    }
-
-    let sheetUrl = safeGetStorage('plankSheetUrl_Calendar', '') || DEFAULT_GAS_URL.trim();
-    if (sheetUrl) safeSetStorage('plankSheetUrl_Calendar', sheetUrl);
-
+    let sheetUrl = DEFAULT_GAS_URL.trim();
     let programData = [];
     let activeDateStr = '';
     let viewedYear = 2026;
     let viewedMonth = 12;
     let savedData = {};
-    try {
-        savedData = JSON.parse(safeGetStorage('plankData_Calendar', '{}')) || {};
-    } catch (e) {
-        savedData = {};
-    }
 
     const daysIndo = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
     const monthsIndo = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Ags", "Sep", "Okt", "Nov", "Des"];
@@ -1237,10 +1223,9 @@ function doPost(e) {
         const fb = document.getElementById('gsFeedback');
         if (!urlInput) return;
         sheetUrl = urlInput.value.trim();
-        safeSetStorage('plankSheetUrl_Calendar', sheetUrl);
         if (fb) {
             fb.style.color = '#4ce07a';
-            fb.textContent = sheetUrl ? 'URL disimpan. Menyinkronkan data Sheet...' : 'URL dikosongkan.';
+            fb.textContent = sheetUrl ? 'URL aktif di sesi ini. Menyinkronkan data Sheet...' : 'URL dikosongkan.';
         }
         loadDataFromSheet(true);
     }
@@ -1257,10 +1242,10 @@ function doPost(e) {
 
         const keys = Object.keys(savedData);
         if (keys.length === 0) {
-            loadDataFromSheet(false);
+            loadDataFromSheet(true);
             if (fb) {
                 fb.style.color = '#4ce07a';
-                fb.textContent = 'Tidak ada data lokal baru, mengambil data terbaru dari Sheet...';
+                fb.textContent = 'Mengambil data terbaru langsung dari Google Sheet...';
             }
             return;
         }
@@ -1298,7 +1283,7 @@ function doPost(e) {
                 fb.style.color = '#4ce07a';
                 fb.textContent = `Terkirim (${records.length} sesi). Memperbarui tampilan...`;
             }
-            setTimeout(() => loadDataFromSheet(false), 900);
+            setTimeout(() => loadDataFromSheet(true), 900);
         })
         .catch(() => {
             if (fb) {
@@ -1342,8 +1327,8 @@ function doPost(e) {
     }
 
     // --- ENERGETIC WORKOUT BACKSOUND + VOICE CUE ENGINE ---
-    let isAudioEnabled = safeGetStorage('plankAudioEnabled', 'true') !== 'false';
-    let voiceVolume = parseFloat(safeGetStorage('plankVoiceVolume', '0.85')) || 0.85;
+    let isAudioEnabled = true;
+    let voiceVolume = 0.85;
     let selectedIndoVoice = null;
     let audioCtx = null;
     let motivationIndex = 0;
@@ -1509,7 +1494,6 @@ function doPost(e) {
 
     function toggleAudioSetting() {
         isAudioEnabled = !isAudioEnabled;
-        safeSetStorage('plankAudioEnabled', String(isAudioEnabled));
         updateAudioUI();
         if (!isAudioEnabled) {
             stopEnergeticBacksound();
@@ -1528,7 +1512,6 @@ function doPost(e) {
         const slider = document.getElementById('audioVolume');
         if (!slider) return;
         voiceVolume = parseFloat(slider.value);
-        safeSetStorage('plankVoiceVolume', String(voiceVolume));
         if (voiceVolume <= 0) {
             stopEnergeticBacksound();
         } else if (isRunning && isAudioEnabled && !backsoundTimer) {
@@ -1665,7 +1648,7 @@ function doPost(e) {
             loadMonthData(viewedYear, viewedMonth);
             selectDay(getTodayDateStr());
 
-            loadDataFromSheet();
+            loadDataFromSheet(true);
         } catch (err) {
             if (badge) {
                 badge.className = 'status-badge status-red';
@@ -1703,7 +1686,7 @@ function doPost(e) {
         return fallback;
     }
 
-    function loadDataFromSheet(replaceLocal = false) {
+    function loadDataFromSheet(replaceLocal = true) {
         const badge = document.getElementById('sheetStatus');
 
         if(!sheetUrl) {
@@ -1764,7 +1747,6 @@ function doPost(e) {
                 });
 
                 savedData = nextSaved;
-                safeSetStorage('plankData_Calendar', JSON.stringify(savedData));
 
                 renderActiveDay();
                 renderHistoryList();
@@ -1779,7 +1761,7 @@ function doPost(e) {
         .catch(err => {
             clearTimeout(timeoutId);
             badge.className = 'status-badge status-red';
-            badge.innerText = err.name === 'AbortError' ? '🔴 Timeout (Mode Lokal)' : '🔴 Gagal Akses Data';
+            badge.innerText = err.name === 'AbortError' ? '🔴 Timeout (Tanpa Cache)' : '🔴 Gagal Akses Data';
         });
     }
 
@@ -2224,7 +2206,6 @@ function doPost(e) {
             syncToSheet(targetData, sessionNum, "Dihapus");
         }
         
-        safeSetStorage('plankData_Calendar', JSON.stringify(savedData));
         renderActiveDay();
         renderHistoryList();
     }
@@ -2300,7 +2281,6 @@ function doPost(e) {
             syncToSheet(targetData, activeRecordingSession, `Selesai (${timeStr})`);
             activeRecordingSession = null;
             
-            safeSetStorage('plankData_Calendar', JSON.stringify(savedData));
             renderActiveDay(); 
             renderHistoryList();
             displayTime();
