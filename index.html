@@ -43,41 +43,73 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-top: 8px;
+            margin-top: 10px;
         }
-        .status-badge {
-            display: inline-block; padding: 4px 10px; border-radius: 12px;
-            font-size: 10px; font-weight: bold; cursor: pointer; border: 1px solid var(--border-color); background: #1a1a1a;
-        }
-        .status-red { color: var(--red); border-color: var(--red); }
-        .status-green { color: var(--green); border-color: var(--green); }
-        .status-loading { color: var(--amber); border-color: var(--amber); }
         .gs-open-btn {
             display: inline-flex;
             align-items: center;
-            gap: 5px;
-            padding: 4px 11px;
-            border-radius: 12px;
-            font-size: 10px;
+            gap: 7px;
+            padding: 5px 14px;
+            border-radius: 14px;
+            font-size: 11px;
             font-weight: bold;
             cursor: pointer;
             border: 1px solid rgba(212, 175, 55, 0.55);
             background: #1a1914;
             color: var(--gold);
-            transition: all 0.15s ease;
+            transition: all 0.2s ease;
         }
         .gs-open-btn:hover {
             background: var(--gold);
             color: #000;
         }
+        .gs-open-btn.is-loading {
+            border-color: rgba(243, 156, 18, 0.75);
+            color: #ffbe4d;
+            background: rgba(243, 156, 18, 0.1);
+        }
+        .gs-open-btn.is-connected {
+            border-color: rgba(18, 179, 71, 0.75);
+            color: #6ce892;
+            background: rgba(18, 179, 71, 0.1);
+        }
+        .gs-open-btn.is-error {
+            border-color: rgba(231, 76, 60, 0.8);
+            color: #ff8a7d;
+            background: rgba(231, 76, 60, 0.12);
+        }
+        .gs-open-btn.is-loading:hover,
+        .gs-open-btn.is-connected:hover,
+        .gs-open-btn.is-error:hover {
+            background: var(--gold);
+            border-color: var(--gold);
+            color: #000;
+        }
         .gs-dot {
-            width: 6px;
-            height: 6px;
+            width: 8px;
+            height: 8px;
             border-radius: 50%;
-            background: var(--green);
+            background: var(--amber);
             display: inline-block;
+            transition: all 0.2s ease;
+        }
+        .gs-open-btn.is-loading .gs-dot {
+            background: var(--amber);
+            box-shadow: 0 0 8px rgba(243, 156, 18, 0.85);
+            animation: dotPulse 1s infinite;
+        }
+        .gs-open-btn.is-connected .gs-dot {
+            background: var(--green);
+            box-shadow: 0 0 8px rgba(18, 179, 71, 0.9);
+        }
+        .gs-open-btn.is-error .gs-dot {
+            background: var(--red);
+            box-shadow: 0 0 8px rgba(231, 76, 60, 0.9);
+        }
+        @keyframes dotPulse {
+            0% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.85); }
+            100% { opacity: 1; transform: scale(1); }
         }
 
         /* Modal Integrasi Google Sheets */
@@ -371,7 +403,12 @@
         .timer-display { 
             text-align: center; font-family: 'Courier New', Courier, monospace; 
             font-size: 48px; font-weight: bold; color: var(--gold); margin-top: 5px; margin-bottom: 0; 
-            transition: color 0.3s;
+            transition: color 0.3s, transform 0.2s;
+        }
+        .timer-countdown {
+            color: #ffbe4d !important;
+            text-shadow: 0 0 18px rgba(243, 156, 18, 0.65);
+            transform: scale(1.06);
         }
         .timer-reached { color: var(--green) !important; text-shadow: 0 0 15px rgba(18, 179, 71, 0.5); }
         .target-status-text {
@@ -887,9 +924,8 @@
         <h1>OLAHRAGA PLANK</h1>
         <div class="subtitle">konsisten setiap hari, naik 1 detik setiap hari</div>
         <div class="header-actions">
-            <div id="sheetStatus" class="status-badge status-loading" onclick="openGsModal()">🔄 Memulai Sistem...</div>
-            <button type="button" class="gs-open-btn" onclick="openGsModal()">
-                <span class="gs-dot"></span> Google Sheets
+            <button type="button" id="gsBtn" class="gs-open-btn is-loading" onclick="openGsModal()" title="Menyinkronkan Google Sheets...">
+                <span class="gs-dot" id="gsDot"></span> Google Sheets
             </button>
         </div>
     </header>
@@ -1117,6 +1153,16 @@ function doPost(e) {
         ]
     };
 
+    function setGsButtonState(state, tooltipText = "") {
+        const btn = document.getElementById('gsBtn');
+        if (!btn) return;
+        btn.classList.remove('is-loading', 'is-connected', 'is-error');
+        if (state === 'loading') btn.classList.add('is-loading');
+        else if (state === 'connected') btn.classList.add('is-connected');
+        else if (state === 'error') btn.classList.add('is-error');
+        if (tooltipText) btn.title = tooltipText;
+    }
+
     function getTodayDateStr() {
         const now = new Date();
         return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
@@ -1233,6 +1279,7 @@ function doPost(e) {
     function syncAllDataNow() {
         const fb = document.getElementById('gsFeedback');
         if (!sheetUrl) {
+            setGsButtonState('error', 'URL Google Sheets kosong');
             if (fb) {
                 fb.style.color = '#ff8a7d';
                 fb.textContent = 'Isi URL Web App Google Apps Script terlebih dahulu.';
@@ -1267,6 +1314,7 @@ function doPost(e) {
             });
         });
 
+        setGsButtonState('loading', 'Mengirim sinkronisasi ke Google Sheets...');
         if (fb) {
             fb.style.color = '#ffbe4d';
             fb.textContent = `Mengirim ${records.length} sesi ke Google Sheet...`;
@@ -1286,6 +1334,7 @@ function doPost(e) {
             setTimeout(() => loadDataFromSheet(true), 900);
         })
         .catch(() => {
+            setGsButtonState('error', 'Gagal mengirim sinkronisasi massal');
             if (fb) {
                 fb.style.color = '#ff8a7d';
                 fb.textContent = 'Gagal mengirim sinkronisasi massal.';
@@ -1404,6 +1453,12 @@ function doPost(e) {
             osc.start(now);
             osc.stop(now + durationSec + 0.02);
         } catch (e) {}
+    }
+
+    function playCountdownBeep(num) {
+        // Nada persiapan 3 - 2 - 1
+        const freq = num === 1 ? 660 : 440;
+        playSynthVoice(freq, 'sine', 0.16, 0.34, 0);
     }
 
     function triggerEnergeticStep() {
@@ -1635,7 +1690,6 @@ function doPost(e) {
     }
 
     function initApp() {
-        const badge = document.getElementById('sheetStatus');
         try {
             initGsModalContent();
             updateAudioUI();
@@ -1650,10 +1704,7 @@ function doPost(e) {
 
             loadDataFromSheet(true);
         } catch (err) {
-            if (badge) {
-                badge.className = 'status-badge status-red';
-                badge.innerText = '🔴 Error Init: ' + err.message;
-            }
+            setGsButtonState('error', 'Error Init: ' + err.message);
         }
     }
 
@@ -1687,16 +1738,12 @@ function doPost(e) {
     }
 
     function loadDataFromSheet(replaceLocal = true) {
-        const badge = document.getElementById('sheetStatus');
-
         if(!sheetUrl) {
-            badge.className = 'status-badge status-red';
-            badge.innerText = '🔴 URL Sheet Kosong';
+            setGsButtonState('error', 'URL Google Sheets kosong');
             return;
         }
         
-        badge.className = 'status-badge status-loading';
-        badge.innerText = '⏳ Sedang Sinkronisasi...';
+        setGsButtonState('loading', 'Sedang menyinkronkan data Google Sheets...');
 
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 8000);
@@ -1751,22 +1798,20 @@ function doPost(e) {
                 renderActiveDay();
                 renderHistoryList();
                 
-                badge.className = 'status-badge status-green';
-                badge.innerText = `🟢 Konek Sheet (${rows.length} log · ${parsedCount} selesai)`;
+                setGsButtonState('connected', `Terhubung ke Google Sheets (${rows.length} log · ${parsedCount} selesai)`);
             } else {
-                badge.className = 'status-badge status-red';
-                badge.innerText = '🔴 Format Respon GAS Beda';
+                setGsButtonState('error', 'Format respon Google Apps Script tidak sesuai');
             }
         })
         .catch(err => {
             clearTimeout(timeoutId);
-            badge.className = 'status-badge status-red';
-            badge.innerText = err.name === 'AbortError' ? '🔴 Timeout (Tanpa Cache)' : '🔴 Gagal Akses Data';
+            setGsButtonState('error', err.name === 'AbortError' ? 'Timeout koneksi Google Sheets' : 'Gagal mengakses Google Sheets');
         });
     }
 
     function syncToSheet(dateData, sessionNum, statusText) {
         if(!sheetUrl || !dateData) return;
+        setGsButtonState('loading', 'Menyimpan sesi ke Google Sheets...');
         const params = new URLSearchParams({
             action: 'save',
             dateStr: dateData.dateStr,
@@ -1777,7 +1822,9 @@ function doPost(e) {
             nocache: new Date().getTime()
         });
 
-        fetch(sheetUrl + "?" + params.toString()).catch(() => {});
+        fetch(sheetUrl + "?" + params.toString())
+            .then(() => setGsButtonState('connected', 'Tersinkron ke Google Sheets'))
+            .catch(() => setGsButtonState('error', 'Gagal menyimpan sesi ke Google Sheets'));
     }
 
     // Target mulai 30 detik pada tanggal 1 setiap bulan, naik +1 detik setiap bertambah 1 hari
@@ -2210,14 +2257,17 @@ function doPost(e) {
         renderHistoryList();
     }
 
-    let timerInterval; 
+    let timerInterval = null;
+    let countdownInterval = null;
     let elapsedSeconds = 0; 
-    let isRunning = false; 
+    let isRunning = false;
+    let isCountingDown = false;
     let activeRecordingSession = null;
     
     function displayTime() {
         const displayEl = document.getElementById('display');
         const statusEl = document.getElementById('targetStatusText');
+        displayEl.classList.remove('timer-countdown');
         displayEl.innerText = formatSecondsToMMSS(elapsedSeconds);
 
         let targetData = programData.find(x => x.dateStr === activeDateStr);
@@ -2231,16 +2281,42 @@ function doPost(e) {
             }
         } else {
             displayEl.classList.remove('timer-reached');
-            if (!isRunning) {
+            if (!isRunning && !isCountingDown) {
                 statusEl.innerText = '';
             }
         }
     }
+
+    function startActualPlankTimer(targetSesi, targetSec) {
+        const btn = document.getElementById('timerActionBtn');
+        isCountingDown = false;
+        isRunning = true;
+        elapsedSeconds = 0;
+        motivationIndex = 0;
+        displayTime();
+        triggerStartVoice(targetSesi, targetSec);
+
+        btn.innerText = `⏹️ BERHENTI & SIMPAN KE SESI ${targetSesi}`;
+
+        timerInterval = setInterval(() => { 
+            elapsedSeconds++; 
+            displayTime();
+            triggerRunningMotivation(elapsedSeconds, targetSec);
+        }, 1000);
+    }
     
     function toggleTimer() {
         const btn = document.getElementById('timerActionBtn');
+        const displayEl = document.getElementById('display');
+        const statusEl = document.getElementById('targetStatusText');
         let targetData = programData.find(x => x.dateStr === activeDateStr);
         let targetSec = targetData ? targetData.targetSeconds : 30;
+
+        // Jika ditekan saat masih hitungan mundur 3-2-1 -> batalkan persiapan
+        if (isCountingDown) {
+            resetTimer();
+            return;
+        }
 
         if(!isRunning) {
             let targetSesi = null;
@@ -2250,25 +2326,41 @@ function doPost(e) {
             if(!targetSesi) { alert("Semua 5 sesi penuh! Hapus salah satu sesi untuk menimpa."); return; }
 
             wakeAudioContext();
-            activeRecordingSession = targetSesi; 
-            elapsedSeconds = 0; 
-            motivationIndex = 0;
-            isRunning = true; 
-            displayTime();
-            triggerStartVoice(targetSesi, targetSec);
+            activeRecordingSession = targetSesi;
+            isCountingDown = true;
 
-            btn.innerText = `⏹️ BERHENTI & SIMPAN KE SESI ${targetSesi}`;
             let targetLbl = document.getElementById(`lbl-s${targetSesi}`);
             targetLbl.innerHTML = "⏳"; 
             targetLbl.classList.add('recording-session');
 
-            timerInterval = setInterval(() => { 
-                elapsedSeconds++; 
-                displayTime();
-                triggerRunningMotivation(elapsedSeconds, targetSec);
+            let prepCount = 3;
+            btn.innerText = `⏳ PERSIAPAN (${prepCount}) — BATAL`;
+            displayEl.classList.remove('timer-reached');
+            displayEl.classList.add('timer-countdown');
+            displayEl.innerText = `00:0${prepCount}`;
+            statusEl.style.color = '#ffbe4d';
+            statusEl.innerText = `🔥 BERSIAP POSISI PLANK... ${prepCount}`;
+
+            playCountdownBeep(prepCount);
+            speakText("Bersiap, tiga", true);
+
+            countdownInterval = setInterval(() => {
+                prepCount--;
+                if (prepCount > 0) {
+                    btn.innerText = `⏳ PERSIAPAN (${prepCount}) — BATAL`;
+                    displayEl.innerText = `00:0${prepCount}`;
+                    statusEl.innerText = `🔥 BERSIAP POSISI PLANK... ${prepCount}`;
+                    playCountdownBeep(prepCount);
+                    speakText(prepCount === 2 ? "dua" : "satu", true);
+                } else {
+                    clearInterval(countdownInterval);
+                    countdownInterval = null;
+                    startActualPlankTimer(targetSesi, targetSec);
+                }
             }, 1000);
         } else {
-            clearInterval(timerInterval); 
+            clearInterval(timerInterval);
+            timerInterval = null;
             isRunning = false; 
             const reachedTarget = elapsedSeconds >= targetSec;
             triggerFinishVoice(reachedTarget);
@@ -2288,7 +2380,11 @@ function doPost(e) {
     }
     
     function resetTimer() {
-        clearInterval(timerInterval); 
+        clearInterval(countdownInterval);
+        countdownInterval = null;
+        clearInterval(timerInterval);
+        timerInterval = null;
+        isCountingDown = false;
         isRunning = false; 
         stopEnergeticBacksound();
         stopVoice();
